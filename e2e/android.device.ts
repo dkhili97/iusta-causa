@@ -33,11 +33,27 @@ async function front(re: RegExp): Promise<void> {
   assert.fail(`${re} : ${await sh('dumpsys activity activities | grep -E "ResumedActivity"')}`);
 }
 
+/** Touche un élément d'une fenêtre du système, trouvé par son texte ou son identifiant. */
+async function tap(re: RegExp): Promise<void> {
+  for (let i = 0; i < 12; i++) {
+    const xml = await sh('uiautomator dump /sdcard/ecran.xml >/dev/null 2>&1; cat /sdcard/ecran.xml');
+    const node = [...xml.matchAll(/<node [^>]*>/g)].map((m) => m[0]).find((n) => re.test(/ text="([^"]*)"/.exec(n)?.[1] ?? '') || re.test(/ resource-id="([^"]*)"/.exec(n)?.[1] ?? ''));
+    const b = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node ?? '')?.slice(1).map(Number) as [number, number, number, number] | undefined;
+    if (b) { await sh(`input tap ${Math.round((b[0] + b[2]) / 2)} ${Math.round((b[1] + b[3]) / 2)}`); return; }
+    await pause(700);
+  }
+  await shot('device-tap-failed');
+  assert.fail(`introuvable : ${re}`);
+}
+
 before(async () => {
   const [d] = await _android.devices();
   assert.ok(d, 'aucun téléphone');
   device = d;
   device.setDefaultTimeout(60_000);
+  // Les messages d'erreur de l'émulateur lui-même ne doivent pas couvrir l'application.
+  await sh('settings put global hide_error_dialogs 1');
+  await sh('am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS').catch(() => '');
   await sh(`pm uninstall ${PKG}`).catch(() => '');
   await device.installApk(join(import.meta.dirname, '..', 'build', 'android-test', 'essai.apk'));
   await open();
@@ -85,13 +101,13 @@ test('enregistrer une copie, puis la relire ; impression en PDF', async () => {
   await front(/documentsui/i);
   await pause(1500);
   await shot('device-3-save');
-  await device.tap({ res: 'android:id/button1' });
+  await tap(/^android:id\/button1$/);
   await page.locator('.toast').filter({ hasText: /Iusta Causa .*json/ }).waitFor();
   await page.getByRole('button', { name: 'استرجاع من ملف' }).click();
   await front(/documentsui/i);
   await pause(1500);
   await shot('device-4-pick');
-  await device.tap({ text: /Iusta Causa .*json/ });
+  await tap(/^Iusta Causa .*json$/);
   const box = page.getByRole('dialog');
   await box.waitFor();
   assert.match(await box.innerText(), /Iusta Causa/);
@@ -107,5 +123,6 @@ test('enregistrer une copie, puis la relire ; impression en PDF', async () => {
   await front(/printspooler/i);
   await pause(4000);
   await shot('device-5-pdf');
+  assert.match(await sh('uiautomator dump /sdcard/ecran.xml >/dev/null 2>&1; cat /sdcard/ecran.xml'), /PDF/i);
   await sh('input keyevent KEYCODE_BACK');
 });
