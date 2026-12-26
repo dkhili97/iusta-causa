@@ -44,7 +44,7 @@ if (!existsSync(store)) {
 
 // 2. Écrans, les mêmes que sous Windows
 const assets = join(stage, 'assets');
-await build({ root, logLevel: 'warn', build: { outDir: join(assets, 'www'), emptyOutDir: true, target: 'chrome111' } });
+await build({ root, logLevel: 'warn', build: { outDir: join(assets, 'www'), emptyOutDir: true, target: 'chrome120' } });
 // Adresses écrites comme le navigateur les écrit, pour que l'enveloppe les compare telles quelles.
 const links = JSON.parse(readFileSync(join(root, 'rules', 'sources.json'), 'utf8')) as Record<string, { url: string }>;
 writeFileSync(join(assets, 'sources.json'), JSON.stringify(Object.fromEntries(Object.entries(links).map(([k, x]) => [k, { url: new URL(x.url).href }]))));

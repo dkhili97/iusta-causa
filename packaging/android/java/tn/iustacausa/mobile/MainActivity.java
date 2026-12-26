@@ -46,7 +46,9 @@ import org.json.JSONObject;
 /** Enveloppe Android : affiche les écrans embarqués et garde les dossiers dans les fichiers privés de l'application. */
 public final class MainActivity extends Activity {
   private static final String HOST = "iusta-causa.invalid";
-  private static final int SAVE = 1, PICK = 2, OLDEST_WEBVIEW = 111;
+  private static final int SAVE = 1, PICK = 2;
+  /** Les menus (popover) demandent 114 ; 120 est la plus ancienne version retenue. */
+  private static final int OLDEST_WEBVIEW = 120;
   private static final int MAX_PICK = 50_000_000;
   private static final Map<String, String> TYPES = new HashMap<>();
   static {
@@ -236,7 +238,7 @@ public final class MainActivity extends Activity {
         printer.getSettings().setAllowFileAccess(false);
         printer.setWebViewClient(new WebViewClient() {
           @Override public void onPageFinished(WebView v, String url) {
-            PrintAttributes a = new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build();
+            PrintAttributes a = new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).setMinMargins(new PrintAttributes.Margins(700, 700, 700, 700)).build();
             getSystemService(PrintManager.class).print(name, v.createPrintDocumentAdapter(name), a);
             // Le choix final appartient à la fenêtre d'Android : rien n'est annoncé comme enregistré.
             reply(call, null);

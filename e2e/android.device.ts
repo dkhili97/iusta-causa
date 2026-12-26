@@ -10,6 +10,8 @@ const ACTIVITY = `${PKG}/tn.iustacausa.mobile.MainActivity`;
 const shots = process.env['SHOTS'];
 let device: AndroidDevice, page: Page;
 const sh = async (cmd: string): Promise<string> => (await device.shell(cmd)).toString('utf8').trim();
+/** Moteur trop ancien : l'application demande la mise à jour, et le reste ne s'applique pas. */
+let old = false;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function open(): Promise<void> {
@@ -56,18 +58,32 @@ before(async () => {
   await sh('am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS').catch(() => '');
   await sh(`pm uninstall ${PKG}`).catch(() => '');
   await device.installApk(join(import.meta.dirname, '..', 'build', 'android-test', 'essai.apk'));
-  await open();
+  const engine = Number(/com\.google\.android\.webview, (\d+)|com\.android\.webview, (\d+)/.exec(await sh('dumpsys webviewupdate | grep "Current WebView package"'))?.slice(1).find(Boolean));
+  assert.ok(engine > 0, 'version de WebView illisible');
+  console.log(`WebView ${engine}`);
+  old = engine < 120;
+  if (!old) await open();
 });
 after(async () => device?.close());
 
-test('ouverture, sans aucune permission réseau', async () => {
+test('un moteur trop ancien est annoncé clairement', async (t) => {
+  if (!old) return t.skip('moteur récent');
+  await sh(`am start -W -n ${ACTIVITY}`);
+  await pause(2000);
+  await shot('device-0-old');
+  assert.match(await sh('uiautomator dump /sdcard/ecran.xml >/dev/null 2>&1; cat /sdcard/ecran.xml'), /Android System WebView/);
+});
+
+test('ouverture, sans aucune permission réseau', async (t) => {
+  if (old) return t.skip();
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   assert.doesNotMatch(await sh(`dumpsys package ${PKG} | grep "android.permission"`).catch(() => ''), /INTERNET/);
   assert.equal(await page.evaluate(() => fetch('https://example.com').then(() => 'ok', () => 'refusé')), 'refusé');
   await shot('device-1-home');
 });
 
-test('un dossier reste après la fermeture complète', async () => {
+test('un dossier reste après la fermeture complète', async (t) => {
+  if (old) return t.skip();
   await page.getByRole('button', { name: /إجراء جديد خطوة بخطوة/ }).click();
   await page.getByLabel('عنوان الملف').fill('ملف الهاتف');
   await page.locator('#f-motive').getByRole('radio', { name: 'خطأ منسوب إلى العامل' }).check();
@@ -85,7 +101,8 @@ test('un dossier reste après la fermeture complète', async () => {
   assert.ok(await page.locator('.path-steps > li').count() > 10);
 });
 
-test('la touche retour revient, puis quitte sans perdre', async () => {
+test('la touche retour revient, puis quitte sans perdre', async (t) => {
+  if (old) return t.skip();
   await sh('input keyevent KEYCODE_BACK');
   await page.locator('[role=tab][aria-selected=true]').filter({ hasText: 'نظرة عامة' }).waitFor();
   for (let i = 0; i < 4; i++) { await sh('input keyevent KEYCODE_BACK'); await pause(600); }
@@ -94,7 +111,8 @@ test('la touche retour revient, puis quitte sans perdre', async () => {
   await page.getByRole('heading', { level: 1 }).waitFor();
 });
 
-test('enregistrer une copie, puis la relire ; impression en PDF', async () => {
+test('enregistrer une copie, puis la relire ; impression en A4', async (t) => {
+  if (old) return t.skip();
   await page.locator('.burger').click();
   await page.locator('#menu').getByRole('button', { name: 'النسخ والتحديث', exact: true }).click();
   await page.getByRole('button', { name: 'حفظ نسخة خارج التطبيقة' }).click();
@@ -123,6 +141,6 @@ test('enregistrer une copie, puis la relire ; impression en PDF', async () => {
   await front(/printspooler/i);
   await pause(4000);
   await shot('device-5-pdf');
-  assert.match(await sh('uiautomator dump /sdcard/ecran.xml >/dev/null 2>&1; cat /sdcard/ecran.xml'), /PDF/i);
+  assert.match(await sh('uiautomator dump /sdcard/ecran.xml >/dev/null 2>&1; cat /sdcard/ecran.xml'), /ISO A4[\s\S]*1\/[1-9]/);
   await sh('input keyevent KEYCODE_BACK');
 });
