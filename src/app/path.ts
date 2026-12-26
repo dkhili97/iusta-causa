@@ -47,7 +47,7 @@ const HR = t('الموارد البشرية', 'Ressources humaines');
 const HR_LEGAL = t('الموارد البشرية والشؤون القانونية', 'Ressources humaines et juridique');
 const BOSS = t('المؤجر أو من ينوبه', "L'employeur ou son représentant");
 
-const DEFS: Record<StepId, Def> = {
+export const DEFS: Record<StepId, Def> = {
   start: { id: 'start', title: t('الانطلاق', 'Point de départ'), who: HR_LEGAL,
     aim: t('تحديد هل نُعدّ لقرار لم يُتخذ بعد أم نراجع طردا وقع، لأن الإجراءات تختلف حسب السبب.', "Savoir s'il s'agit de préparer une décision ou de contrôler un licenciement déjà prononcé ; la procédure dépend du motif."),
     todo: [t('لا تتخذ أي قرار قبل إتمام المراحل.', 'Ne prenez aucune décision avant la fin du parcours.')],

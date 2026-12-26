@@ -45,13 +45,13 @@ export function mergeChanges(old: Change[], next: Change[]): Change[] {
 }
 
 export interface Line { label: string; from: string; to: string }
-const LABEL: Record<string, Text2> = {
+export const LABEL: Record<string, Text2> = {
   title: { ar: 'عنوان الملف', fr: 'Titre' }, agreement: { ar: 'الاتفاقية المطبقة', fr: 'Convention appliquée' }, notes: { ar: 'الملاحظات', fr: 'Notes' },
   decisions: { ar: 'قاعدة', fr: 'Règle' }, options: { ar: 'خيارات التقدير', fr: "Options de l'estimation" }, props: { ar: 'خاصية', fr: 'Propriété' },
   evidence: { ar: 'دليل', fr: 'Preuve' }, settlement: { ar: 'الصلح', fr: 'Transaction' }, identity: { ar: 'بيانات الوثائق', fr: 'Données des documents' },
   tasks: { ar: 'مهمة', fr: 'Tâche' }, hearings: { ar: 'جلسة', fr: 'Audience' }, rulings: { ar: 'حكم', fr: 'Décision' }, documents: { ar: 'وثيقة', fr: 'Document' }, sanctions: { ar: 'عقوبة سابقة', fr: 'Sanction' },
 };
-const WORD = {
+export const WORD = {
   have: { ar: 'موجود', fr: 'Disponible' }, weak: { ar: 'ضعيف', fr: 'Fragile' }, missing: { ar: 'مفقود', fr: 'Absente' },
   accept: { ar: 'مقبولة', fr: 'Acceptée' }, reject: { ar: 'مرفوضة', fr: 'Rejetée' },
   offer: { ar: 'العرض', fr: 'Offre' }, costs: { ar: 'المصاريف', fr: 'Frais' }, done: { ar: 'منجزة', fr: 'terminée' }, edited: { ar: 'محتوى معدل', fr: 'contenu modifié' },
