@@ -55,7 +55,8 @@ const repository = process.env['UPDATE_REPOSITORY'] || process.env['GITHUB_REPOS
 const [owner, repo] = repository?.split('/') ?? [];
 const publish: Configuration['publish'] = arg.feed ? { provider: 'generic', url: arg.feed } : owner && repo ? { provider: 'github', owner, repo, releaseType: 'draft' } : null;
 
-const config: Configuration = {
+// Refaite à chaque essai : electron-builder modifie celle qu'il reçoit.
+const config = (): Configuration => ({
   appId: `tn.${installKey.toLowerCase()}.desktop`, productName: name, copyright: 'Iusta Causa',
   directories: { app: stage, output: made, buildResources: join(root, 'packaging') },
   electronVersion: manifest.devDependencies['electron'] as string, electronDist: join(root, 'node_modules', 'electron', 'dist'),
@@ -80,12 +81,13 @@ const config: Configuration = {
     });
     writeFileSync(installer, `\ufeff!macro removeInstalledFiles\n${lines.join('\n')}\n  Delete "$INSTDIR\\uninstallerIcon.ico"\n  Delete "$INSTDIR\\\${UNINSTALL_FILENAME}"\n!macroend\n${readFileSync(join(root, 'packaging', 'installer.nsh'), 'utf8')}`);
   },
-};
+});
 writeFileSync(installer, '');
-const run = (): Promise<string[]> => pack({ targets: Platform.WINDOWS.createTarget(), config, publish: 'never' });
+const run = (): Promise<string[]> => pack({ targets: Platform.WINDOWS.createTarget(), config: config(), publish: 'never' });
 // L'antivirus verrouille parfois l'exécutable tout juste écrit : un second essai suffit.
-await run().catch((e: NodeJS.ErrnoException) => {
+await run().catch(async (e: NodeJS.ErrnoException) => {
   if (e.code !== 'EBUSY') throw e;
+  await new Promise((r) => setTimeout(r, 3000));
   return run();
 });
 // Seuls les fichiers à distribuer quittent le dossier de construction.

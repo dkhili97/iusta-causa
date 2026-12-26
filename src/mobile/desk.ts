@@ -12,8 +12,8 @@ import type { Desk } from '../ui/data.ts';
 export interface Phone {
   info(): string;
   list(prefix: string): string;
-  /** `null` si le fichier n'existe pas. */
-  read(name: string): string | null;
+  /** Fichier absent : `null` en Java, que le pont Android rend `undefined`. */
+  read(name: string): string | null | undefined;
   /** Écriture entière ou rien. `false` en cas d'échec. */
   write(name: string, text: string): boolean;
   remove(name: string): boolean;
@@ -35,13 +35,14 @@ export function toBase64(bytes: Uint8Array): string {
 export function phoneDesk(phone: Phone, now: () => Date = () => new Date()): { desk: Desk; reply: (call: string, value: string | null) => void } {
   const { version, releases } = JSON.parse(phone.info()) as { version: string; releases: string };
   const day = (): string => now().toLocaleDateString('en-CA');
+  const read = (name: string): string | null => phone.read(name) ?? null;
   const put = (name: string, value: unknown): void => {
     if (!phone.write(name, typeof value === 'string' ? value : JSON.stringify(value))) throw new Error(`écriture impossible: ${name}`);
   };
   /** Contenu lu, ou `undefined` s'il manque ou s'il est illisible. L'original n'est jamais effacé. */
   const get = (name: string): unknown => {
     try {
-      const s = phone.read(name);
+      const s = read(name);
       return s === null ? undefined : JSON.parse(s);
     } catch {
       return undefined;
@@ -73,7 +74,7 @@ export function phoneDesk(phone: Phone, now: () => Date = () => new Date()): { d
   const backups = (): Backup[] => names('backup.').flatMap((file): Backup[] => {
     const name = file.slice('backup.'.length), m = NAME.exec(name);
     if (!m) return [];
-    const text = phone.read(file) ?? '';
+    const text = read(file) ?? '';
     let count = -1;
     try {
       count = readExchange(text).cases.length;
@@ -85,10 +86,10 @@ export function phoneDesk(phone: Phone, now: () => Date = () => new Date()): { d
   const make = (kind: BackupKind, at = now()): void => {
     const p = (n: number): string => String(n).padStart(2, '0');
     const name = `${kind}-${at.toLocaleDateString('en-CA')}T${p(at.getHours())}${p(at.getMinutes())}${p(at.getSeconds())}`;
-    if (phone.read(`backup.${name}`) !== null) return make(kind, new Date(at.getTime() + 1000));
+    if (read(`backup.${name}`) !== null) return make(kind, new Date(at.getTime() + 1000));
     const text = dump();
     put(`backup.${name}`, text);
-    if (phone.read(`backup.${name}`) !== text) throw new Error('copie incomplète');
+    if (read(`backup.${name}`) !== text) throw new Error('copie incomplète');
     for (const old of names('backup.').filter((n) => n.startsWith(`backup.${kind}-`)).sort().reverse().slice(KEEP[kind])) phone.remove(old);
   };
   /** Écrit d'abord les dossiers de la copie, puis retire les autres : une coupure ne perd rien. */
@@ -165,7 +166,7 @@ export function phoneDesk(phone: Phone, now: () => Date = () => new Date()): { d
         return { name, cases: count };
       },
       restore: async (name) => {
-        const text = name === null ? picked : NAME.test(name) ? phone.read(`backup.${name}`) : null;
+        const text = name === null ? picked : NAME.test(name) ? read(`backup.${name}`) : null;
         if (text === null) throw new TypeError('aucune copie choisie');
         load(text);
         picked = null;

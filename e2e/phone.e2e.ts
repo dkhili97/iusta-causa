@@ -19,7 +19,7 @@ const shell = (): void => {
   w['phone'] = {
     info: () => JSON.stringify({ version: '9.9.9', releases: 'https://github.com/example/example/releases/latest' }),
     list: (p: string) => JSON.stringify(Object.keys(localStorage).filter((k) => k.startsWith(p))),
-    read: (n: string) => localStorage.getItem(n),
+    read: (n: string) => localStorage.getItem(n) ?? undefined,
     write: (n: string, t: string) => { localStorage.setItem(n, t); return true; },
     remove: (n: string) => { localStorage.removeItem(n); return true; },
     save: (c: string, name: string, _m: string, b: string) => { out.push(name); w['saved'] = new TextDecoder().decode(Uint8Array.from(atob(b), (x) => x.charCodeAt(0))); reply(c, name); },

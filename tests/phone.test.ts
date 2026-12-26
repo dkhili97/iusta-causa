@@ -21,7 +21,8 @@ function fake(files = new Map<string, string>()) {
   const phone: Phone = {
     info: () => JSON.stringify({ version: '9.9.9', releases: 'https://example.test/' }),
     list: (p) => JSON.stringify([...files.keys()].filter((k) => k.startsWith(p))),
-    read: (n) => files.get(n) ?? null,
+    // Comme le vrai pont Android : `undefined`, jamais `null`.
+    read: (n) => files.get(n),
     write: (n, t) => { if (full) return false; assert.match(n, /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/); files.set(n, t); return true; },
     remove: (n) => files.delete(n),
     save: (c, name, _m, b) => { out.push({ name, text: Buffer.from(b, 'base64').toString('utf8') }); queueMicrotask(() => reply(c, answers.save)); },
