@@ -459,7 +459,8 @@ test('الحركة تعمل ولا تعطل الاستعمال، ودون أخط
     await page.locator('.menu:popover-open').getByRole('button', { name, exact: true }).click();
     await page.keyboard.press('Escape');
   }
-  assert.match(await page.locator('table.db tbody tr').first().innerText(), /ملف الوثائق/, 'الترتيب العربي أولا في الواجهة العربية');
+  // Le tri est animé : attendre la fin du déplacement. Dans l'interface arabe, l'arabe vient en premier.
+  await page.locator('table.db tbody tr').first().filter({ hasText: 'ملف الوثائق' }).waitFor();
   await page.getByRole('button', { name: 'لوحة المتابعة' }).click();
   await page.locator('.board').waitFor();
   await page.waitForTimeout(500);

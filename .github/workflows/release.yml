@@ -22,6 +22,8 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      # Une seule fois, avant que plusieurs essais ne le demandent ensemble.
+      - run: npx --no-install install-electron
       - run: npm run scan
       - run: npm run typecheck
       - run: npm run test:coverage
@@ -44,6 +46,8 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      # Une seule fois, avant que plusieurs essais ne le demandent ensemble.
+      - run: npx --no-install install-electron
       - name: L'étiquette et package.json portent la même version
         shell: bash
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
