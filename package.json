@@ -1,0 +1,50 @@
+{
+  "name": "dismissal-control",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Contrôle des procédures de licenciement et estimation des indemnités (droit tunisien)",
+  "type": "module",
+  "main": "electron/main.ts",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "vite build && electron .",
+    "build": "vite build",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 \"tests/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "feedback": "node scripts/feedback.ts",
+    "examples": "node scripts/examples.ts",
+    "test:app": "vite build && node --test --test-timeout=60000 \"e2e/**/*.e2e.ts\"",
+    "scan": "node scripts/scan.ts",
+    "package": "node scripts/package.ts",
+    "test:install": "node --test --test-timeout=240000 \"e2e/**/*.install.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "electron-updater": "6.8.11",
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "6.0.0",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "overrides": {
+    "electron-updater": {
+      "semver": "7.8.6"
+    },
+    "app-builder-lib": {
+      "semver": "7.8.6"
+    }
+  }
+}

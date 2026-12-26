@@ -1,0 +1,7 @@
+{
+  "pack": { "id": "jurisprudence", "name": { "ar": "فقه القضاء", "fr": "Jurisprudence" }, "selectable": false, "fallback": null, "matches": [] },
+  "rules": [
+    { "id": "JUR-52499", "topic": "council.omission", "article": { "ar": "القرار التعقيبي عدد 52499 (6 ماي 1996)", "fr": "Cass. n° 52499 (6 mai 1996)" }, "source": "J1", "status": "secondary", "validFrom": null, "validTo": null, "params": {}, "text": { "ar": "الطرد دون عرض على مجلس التأديب يكتسي صبغة تعسفية ولو كان الخطأ فادحا. الملخص المقروء لا يذكر مقدار الغرامة.", "fr": "Le licenciement sans conseil de discipline revêt un caractère abusif, même en cas de faute grave. Le sommaire lu ne précise pas le montant." } },
+    { "id": "JUR-44170", "topic": "abandonment.call", "article": { "ar": "القرار التعقيبي عدد 44170 (25 نوفمبر 2022)", "fr": "Cass. n° 44170 (25 novembre 2022)" }, "source": "J2", "status": "secondary", "validFrom": null, "validTo": null, "params": {}, "text": { "ar": "دون تنبيه رسمي بالرجوع إلى العمل لا يثبت ترك المركز.", "fr": "Sans mise en demeure de reprendre le travail, l'abandon de poste n'est pas établi." } }
+  ]
+}

@@ -1,0 +1,62 @@
+name: Contrôle et version
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run scan
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm run test:app
+
+  # Seulement pour une étiquette vX.Y.Z, et seulement si tous les contrôles ont réussi.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: check
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: L'étiquette et package.json portent la même version
+        shell: bash
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm run package
+        env:
+          UPDATE_REPOSITORY: ${{ vars.UPDATE_REPOSITORY || github.repository }}
+      - name: Publier l'installateur
+        shell: bash
+        env:
+          # RELEASE_TOKEN ne sert que si les versions vont dans un autre dépôt que le code.
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          TARGET: ${{ vars.UPDATE_REPOSITORY || github.repository }}
+        run: |
+          node scripts/notes.ts > notes.md
+          gh release create "$GITHUB_REF_NAME" --repo "$TARGET" --title "Iusta Causa $GITHUB_REF_NAME" --notes-file notes.md \
+            release/*.exe release/*.exe.blockmap release/latest.yml

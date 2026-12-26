@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+# معطيات الملفات لا تُرفع أبدا
+*.db
+*.sqlite
+*.sqlite3
+data/
+backups/
+attachments/
+.env
+.env.*
+docs/نصوص/
+# سجل الأخطاء والاقتراحات: محلي، يُقرأ من هنا ولا يُرفع
+feedback/
+release/
+build/

@@ -1,0 +1,14 @@
+[
+  { "id": "V-01", "text": { "ar": "مجلة الشغل: قُرئت أهم الفصول على نسخة الوزارة (2022). يبقى التثبت من عدم تنقيحها بعد ذلك، ومن آجال الفصل 21 وما يليه.", "fr": "Code du travail : articles essentiels lus sur l'édition du ministère (2022). Restent à vérifier les modifications postérieures et les délais des articles 21 et suivants." } },
+  { "id": "V-02", "text": { "ar": "ملاحق اتفاقية التجارة من 2 إلى 15: قد تكون غيّرت أجل الاستدعاء وسقف المكافأة.", "fr": "Avenants 2 à 15 de la convention du commerce : délai de convocation et plafond de gratification peut-être modifiés." } },
+  { "id": "V-03", "text": { "ar": "خطأ فادح ثابت دون مجلس تأديب: 4 أشهر أم الغرم الكامل؟ لم نجد قرارا يحدد المبلغ.", "fr": "Faute grave établie sans conseil de discipline : 4 mois au plus ou réparation entière ? Aucun arrêt trouvé ne fixe le montant." } },
+  { "id": "V-05", "text": { "ar": "الاتفاقية الإطارية: يبقى التثبت من مطابقة النسخة المقروءة للرائد الرسمي ومن ملاحق بعد 2004.", "fr": "Convention cadre : conformité de la copie lue au JORT et avenants postérieurs à 2004 à vérifier." } },
+  { "id": "V-06", "text": { "ar": "الاتفاقية المطبقة على ذبح الدواجن وتحويلها: يلزم تأكيد تفقدية الشغل.", "fr": "Convention applicable à l'abattage et à la transformation avicoles : à confirmer auprès de l'inspection du travail." } },
+  { "id": "V-07", "text": { "ar": "قاسم الأجر اليومي: 26 أو 30 يوما.", "fr": "Diviseur du salaire journalier : 26 ou 30 jours." } },
+  { "id": "V-08", "text": { "ar": "كسور السنة في الأقدمية: بالنسبة أم السنوات الكاملة فقط.", "fr": "Fractions d'année d'ancienneté : prorata ou années entières." } },
+  { "id": "V-10", "text": { "ar": "مؤسسة دون لجنة ولا نائب للعملة: ما الإجراء البديل المقبول؟", "fr": "Entreprise sans commission ni délégué : quelle procédure de substitution est admise ?" } },
+  { "id": "V-12", "text": { "ar": "تقادم المطالبة بالأجور: سنة أم 3 سنوات.", "fr": "Prescription des créances de salaire : un an ou trois ans." } },
+  { "id": "V-14", "text": { "ar": "أجلا الاستئناف والتعقيب (20 يوما): قُرئا في تجميع غير رسمي.", "fr": "Délais d'appel et de cassation (20 jours) : lus dans une compilation non officielle." } },
+  { "id": "V-17", "text": { "ar": "وصل تصفية الحساب والصلح المباشر: لم نجد نصا تونسيا مقروءا يحدد بياناتهما أو أثرهما، ما عدا منع التخلي المسبق (الفصل 23) ومحضر الاتفاق أمام التفقدية (الفصل 21-11).", "fr": "Reçu pour solde et transaction directe : aucun texte tunisien lu n'en fixe les mentions ou l'effet, hormis l'interdiction de renoncer d'avance (art. 23) et le procès-verbal d'accord devant l'inspection (art. 21-11)." } },
+  { "id": "V-18", "text": { "ar": "تاريخ دخول القانون عدد 9 لسنة 2025 حيز النفاذ بالضبط: اعتُمد احتياطيا تاريخ نشره، 23 ماي 2025.", "fr": "Date exacte d'entrée en vigueur de la loi n° 2025-9 : la date de publication, 23 mai 2025, est retenue par prudence." } }
+]
