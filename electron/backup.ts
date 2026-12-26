@@ -1,19 +1,24 @@
 /** Copies de sécurité de la base, dans le dossier de données. Non chiffrées, comme la base elle-même. */
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { KEEP, readExchange, type BackupKind } from '../src/app/exchange.ts';
 import { SCHEMA, type Store } from './store.ts';
 
-/** `auto` chaque jour, `manual` à la demande, `update` avant une nouvelle version, `restore` avant une restauration. */
-export const KINDS = ['auto', 'manual', 'update', 'restore'] as const;
-export type BackupKind = (typeof KINDS)[number];
+export type { BackupKind };
 export interface Backup { name: string; kind: BackupKind; at: string; size: number; cases: number }
-/** Les copies manuelles ne sont jamais effacées. */
-const KEEP: Record<BackupKind, number> = { auto: 14, manual: Infinity, update: 5, restore: 5 };
+/** Copie venue du téléphone, ou faite pour lui. */
+export const isExchange = (path: string): boolean => path.toLowerCase().endsWith('.json');
+const MAX_EXCHANGE = 200_000_000;
+const exchange = (path: string): ReturnType<typeof readExchange> => {
+  if (statSync(path).size > MAX_EXCHANGE) throw new RangeError('copie illisible: fichier trop grand');
+  return readExchange(readFileSync(path, 'utf8'));
+};
 const NAME = /^(auto|manual|update|restore)-(\d{4}-\d{2}-\d{2})T(\d{2})(\d{2})(\d{2})\.db$/;
 
 /** Contrôle une copie avant de s'en servir ; renvoie son nombre de dossiers. */
 export function checkBackup(path: string): number {
+  if (isExchange(path)) return exchange(path).cases.length;
   let db: DatabaseSync | undefined;
   try {
     db = new DatabaseSync(path, { readOnly: true });
@@ -80,8 +85,10 @@ export class Backups {
 
   /** L'état actuel est toujours copié avant d'être remplacé. */
   restore(store: Store, path: string): void {
-    checkBackup(path);
+    const phone = isExchange(path) ? exchange(path) : null;
+    if (!phone) checkBackup(path);
     this.make(store, 'restore');
-    store.readFrom(path, 'replace');
+    if (phone) store.load(phone);
+    else store.readFrom(path, 'replace');
   }
 }

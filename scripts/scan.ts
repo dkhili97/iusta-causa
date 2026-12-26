@@ -10,7 +10,7 @@ const SECRETS: [string, RegExp][] = [
   ['clé AWS', /\bAKIA[0-9A-Z]{16}\b/], ['clé privée', /-----BEGIN [A-Z ]*PRIVATE KEY-----/], ['mot de passe', /\b(?:password|passwd|secret|token)\s*[:=]\s*['"][^'"\s]{8,}['"]/i],
   ['chemin personnel', /[A-Za-z]:[\\/]+Users[\\/]+(?!someone\b)[\w.-]+/],
 ];
-const FORBIDDEN = /(?:^|\/)(?:data|backups|attachments|feedback|release|build)\/|\.(?:db|sqlite3?|db-wal|db-shm|docx|pdf|pfx|p12|pem)$|(?:^|\/)\.env/i;
+const FORBIDDEN = /(?:^|\/)(?:data|backups|attachments|feedback|release|build)\/|\.(?:db|sqlite3?|db-wal|db-shm|docx|pdf|pfx|p12|pem|jks|keystore|pass|apk)$|(?:^|\/)\.env/i;
 
 export function problems(path: string, text: string): string[] {
   return [...(FORBIDDEN.test(path) ? [`${path}: fichier interdit`] : []), ...SECRETS.filter(([, re]) => re.test(text)).map(([name]) => `${path}: ${name}`)];

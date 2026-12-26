@@ -5,6 +5,17 @@ const t = (ar: string, fr: string): Text2 => ({ ar, fr });
 
 export const UI = {
   appName: t('Iusta Causa', 'Iusta Causa'),
+  openMenu: t('القائمة', 'Menu'),
+  dataPhone: t('ملفاتك داخل هذه التطبيقة على هذا الهاتف فقط، ولا إذن لها باستعمال الإنترنت. حذف التطبيقة يحذفها: احفظ نسخة خارجها.', "Vos dossiers sont dans cette application, sur ce téléphone seulement ; elle n'a pas accès à Internet. La désinstaller les efface : gardez une copie ailleurs."),
+  dataPhoneWarning: t('لا كلمة سر ولا تشفير خاص بالتطبيقة. اقفل الهاتف برمز.', "Pas de mot de passe ni de chiffrement propre à l'application. Verrouillez le téléphone par un code."),
+  updatePhone: t('نزّل النسخة الجديدة من صفحة GitHub وثبّتها فوق هذه: ملفاتك تبقى.', 'Téléchargez la nouvelle version sur GitHub et installez-la par-dessus : vos dossiers restent.'),
+  updatePhoneLink: t('فتح صفحة النسخ في المتصفح', 'Ouvrir la page des versions dans le navigateur'),
+  backupOut: t('حفظ نسخة خارج التطبيقة', "Enregistrer une copie hors de l'application"),
+  backupPhone: t('نسخة للهاتف', 'Copie pour le téléphone'),
+  transferPc: t('لنقل الملفات إلى الهاتف: «نسخة للهاتف»، أرسل الملف، ثم استرجعه هناك. وفي الاتجاه الآخر: «استرجاع من ملف» هنا. الاسترجاع يعوض ولا يدمج.', 'Vers le téléphone : « Copie pour le téléphone », transférez le fichier, puis restaurez-le là-bas. En sens inverse : « Restaurer depuis un fichier » ici. La restauration remplace, elle ne fusionne pas.'),
+  transferPhone: t('لنقل الملفات إلى الحاسوب: احفظ نسخة خارج التطبيقة، ثم استرجعها هناك. الاسترجاع يعوض ولا يدمج: اعمل على جهاز واحد في كل مرة.', "Vers l'ordinateur : enregistrez une copie, puis restaurez-la là-bas. La restauration remplace, elle ne fusionne pas : travaillez sur un seul appareil à la fois."),
+  handoffPhone: t('القائمة محفوظة على هذا الهاتف، دون أسماء ملفاتك ولا مبالغها. صدّرها ثم أعطها إلى Claude مع المشروع.', "Liste conservée sur ce téléphone, sans titre de dossier ni montant. Exportez-la, puis donnez-la à Claude avec le projet."),
+  exportFile: t('تصدير القائمة', 'Exporter la liste'),
   tabPath: t('المسار والتدقيق', 'Parcours'),
   hintPath: t('كل مرحلة في وقتها، من أول خطأ إلى القرار النهائي: ما يجب فعله، ومن يفعله، والأجل، والوثيقة، ونص القانون. ثم رأي معلل في سلامة الطرد.', "Chaque étape en son temps, de la première infraction à la décision finale : que faire, qui, avant quand, avec quel document et quel texte. Puis un avis motivé sur la conformité."),
   usePath: t('ابدأ من «إجراء جديد خطوة بخطوة» أو «تدقيق طرد» في لوحة القيادة. أجب في كل مرحلة ثم انتقل إلى الموالية. افتح «الرأي» في أي وقت، وصدّره للمحامي.', "Partez de « Nouvelle procédure pas à pas » ou « Auditer un licenciement » sur le tableau de bord. Répondez à chaque étape, puis passez à la suivante. Ouvrez « Avis » à tout moment et exportez-le pour l'avocat."),

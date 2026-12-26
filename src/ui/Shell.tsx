@@ -5,7 +5,9 @@ import { PAGES, TABS, type Page, type Tab } from './places.ts';
 import { Icon, type IconName } from './icons.tsx';
 import { useText, type Prefs } from './parts.tsx';
 
-export function Sidebar({ page, openId, recent, prefs, onPrefs, onPage, onOpen, onCreate, onFind, waiting }: {
+export function Sidebar({ page, openId, recent, prefs, onPrefs, onPage, onOpen, onCreate, onFind, waiting, open }: {
+  /** Menu déplié sur un petit écran. */
+  open: boolean;
   page: Page; openId: string | null; recent: Draft[]; waiting: number; prefs: Prefs; onPrefs: (p: Partial<Prefs>) => void;
   onPage: (p: Page) => void; onOpen: (id: string) => void; onCreate: () => void; onFind: () => void;
 }): ReactNode {
@@ -13,7 +15,7 @@ export function Sidebar({ page, openId, recent, prefs, onPrefs, onPage, onOpen, 
   const other = prefs.lang === 'ar' ? 'fr' : 'ar';
   const dark = prefs.theme === 'dark';
   return (
-    <header className="sidebar">
+    <header id="menu" className={open ? 'sidebar open' : 'sidebar'}>
       <div className="brand">
         <span className="logo"><Icon name="brand" size={24} /></span>
         <span className="wide"><strong lang="la">{t('appName')}</strong><small>{t('appTagline')}</small></span>
@@ -45,21 +47,23 @@ export function Sidebar({ page, openId, recent, prefs, onPrefs, onPage, onOpen, 
 export interface Crumb { label: string; run?: () => void }
 
 /** Barre fixe de chaque écran : retour, avancer, emplacement et suggestion. */
-export function TopBar({ onBack, onForward, crumbs, onSuggest, onHelp }: {
+export function TopBar({ onBack, onForward, crumbs, onSuggest, onHelp, onMenu, menuOpen }: {
+  onMenu: () => void; menuOpen: boolean;
   onBack: (() => void) | null; onForward: (() => void) | null; crumbs: Crumb[]; onSuggest: () => void; onHelp: () => void;
 }): ReactNode {
   const { t } = useText();
   return (
     <div className="topbar">
+      <button type="button" className="plain square burger" aria-label={t('openMenu')} aria-controls="menu" aria-expanded={menuOpen} onClick={onMenu}><Icon name="menu" /></button>
       <button type="button" className="plain square flip" aria-label={t('goBack')} title={`${t('goBack')} (Alt+←)`} disabled={!onBack} onClick={() => onBack?.()}><Icon name="prev" /></button>
-      <button type="button" className="plain square flip" aria-label={t('goForward')} title={`${t('goForward')} (Alt+→)`} disabled={!onForward} onClick={() => onForward?.()}><Icon name="next" /></button>
+      <button type="button" className="plain square flip" aria-label={t('goForward')} title={`${t('goForward')} (Alt+→)`} data-wide disabled={!onForward} onClick={() => onForward?.()}><Icon name="next" /></button>
       <nav aria-label={t('location')}>
         <ol>
           {crumbs.map((c, i) => <li key={i}>{c.run ? <button type="button" className="link" dir="auto" onClick={c.run}>{c.label}</button> : <span aria-current="page" dir="auto">{c.label}</span>}</li>)}
         </ol>
       </nav>
-      <button type="button" className="plain" onClick={onSuggest}><Icon name="feedback" />{t('suggest')}</button>
-      <button type="button" className="plain square" aria-label={t('shortcuts')} title={`${t('shortcuts')} (F1)`} onClick={onHelp}><Icon name="keyboard" /></button>
+      <button type="button" className="plain" aria-label={t('suggest')} onClick={onSuggest}><Icon name="feedback" /><span className="wide">{t('suggest')}</span></button>
+      <button type="button" className="plain square" data-wide aria-label={t('shortcuts')} title={`${t('shortcuts')} (F1)`} onClick={onHelp}><Icon name="keyboard" /></button>
     </div>
   );
 }

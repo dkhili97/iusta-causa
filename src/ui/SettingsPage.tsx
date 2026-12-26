@@ -51,6 +51,7 @@ function Updates({ info, onFlush, onFail }: { info: Info; onFlush: () => Promise
 
 export function SettingsPage({ onFlush, onSay }: { onFlush: () => Promise<void>; onSay: (message: string) => void }): ReactNode {
   const { t, colon } = useText();
+  const { phone } = window.desk;
   const [info, setInfo] = useState<Info | null>(null);
   const [list, setList] = useState<Backup[] | null>(null);
   const [all, setAll] = useState(false);
@@ -66,8 +67,8 @@ export function SettingsPage({ onFlush, onSay }: { onFlush: () => Promise<void>;
   const fail = (): void => onSay(t('backupFailed'));
   const run = (work: () => Promise<void>): void => void onFlush().then(work).catch(fail);
   const make = (): void => run(async () => { setList(await window.desk.backup.make()); onSay(t('backupMade')); });
-  const save = (): void => run(async () => {
-    const name = await window.desk.backup.export();
+  const save = (forPhone: boolean): void => run(async () => {
+    const name = await window.desk.backup.export(forPhone);
     setList(await window.desk.backup.list());
     if (name) onSay(`${t('backupSaved')}${colon}${name}`);
   });
@@ -97,21 +98,30 @@ export function SettingsPage({ onFlush, onSay }: { onFlush: () => Promise<void>;
       <div className="two">
         <section className="panel">
           <h2>{t('dataTitle')}</h2>
-          <p>{t(info.portable ? 'dataPortable' : 'dataTrial')}</p>
-          <p className="small muted"><bdi dir="ltr" className="path">{info.dir}</bdi></p>
-          <p className="warn">{t('dataOpenWarning')}</p>
-          <div className="actions"><button type="button" onClick={() => void window.desk.data.show()}><Icon name="files" />{t('dataShow')}</button></div>
+          <p>{t(phone ? 'dataPhone' : info.portable ? 'dataPortable' : 'dataTrial')}</p>
+          {info.dir && <p className="small muted"><bdi dir="ltr" className="path">{info.dir}</bdi></p>}
+          <p className="warn">{t(phone ? 'dataPhoneWarning' : 'dataOpenWarning')}</p>
+          {!phone && <div className="actions"><button type="button" onClick={() => void window.desk.data.show()}><Icon name="files" />{t('dataShow')}</button></div>}
         </section>
-        <Updates info={info} onFlush={onFlush} onFail={fail} />
+        {phone ? (
+          <section className="panel">
+            <h2>{t('updates')}</h2>
+            <p>{t('versionNow')}{colon}<bdi dir="ltr" className="num">{info.version}</bdi></p>
+            <p>{t('updatePhone')}</p>
+            <p><a href={phone.releases} target="_blank" rel="noreferrer">{t('updatePhoneLink')}</a></p>
+          </section>
+        ) : <Updates info={info} onFlush={onFlush} onFail={fail} />}
       </div>
       <section className="panel">
         <h2>{t('backups')}</h2>
         <p>{t('backupsNote')}</p>
         <div className="actions">
-          <button type="button" className="primary" onClick={save}><Icon name="download" />{t('backupExport')}</button>
+          <button type="button" className="primary" onClick={() => save(false)}><Icon name="download" />{t(phone ? 'backupOut' : 'backupExport')}</button>
+          {!phone && <button type="button" onClick={() => save(true)}><Icon name="phone" />{t('backupPhone')}</button>}
           <button type="button" onClick={make}>{t('backupMake')}</button>
           <button type="button" onClick={pick}>{t('backupPick')}</button>
         </div>
+        <p className="small muted">{t(phone ? 'transferPhone' : 'transferPc')}</p>
         {list?.length === 0 && <p className="muted">{t('backupNone')}</p>}
         {list && list.length > 0 && (
           <ul className="backups">

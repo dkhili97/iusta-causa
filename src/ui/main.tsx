@@ -10,6 +10,12 @@ import { UI } from '../app/strings.ts';
 import { App } from './App.tsx';
 import { Boundary } from './Boundary.tsx';
 
+if (window.phone) {
+  const { desk, reply } = (await import('../mobile/desk.ts')).phoneDesk(window.phone);
+  window.desk = desk;
+  window.phoneReply = reply;
+}
+
 createRoot(document.getElementById('root') as HTMLElement).render(<Boundary
       onError={(e) => {
         const x = e instanceof Error ? e : new Error(String(e));

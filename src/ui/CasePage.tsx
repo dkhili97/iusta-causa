@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { type Converted, type Draft, type Question, type SectionId } from '../app/questions.ts';
 import type { Property } from '../app/database.ts';
 import { factsOf, type Facts } from '../app/facts.ts';
@@ -126,6 +126,13 @@ export function CasePage({ draft, properties, saveState, tab, doc, onPlace, onCh
     show(next.id);
     document.getElementById(`tab-${next.id}`)?.focus();
   };
+  // Sur un téléphone, les onglets défilent : montrer celui qui est ouvert.
+  useEffect(() => {
+    const e = document.getElementById(`tab-${tab}`), bar = e?.parentElement;
+    if (!e || !bar) return;
+    const a = e.getBoundingClientRect(), b = bar.getBoundingClientRect();
+    bar.scrollLeft += (a.left + a.right - b.left - b.right) / 2;
+  }, [tab]);
   const waiting = <div className="empty"><Missing converted={converted} onGo={go} />{raw?.estimate.errors.map((e) => <p key={e.fr} className="bad">{v(e)}</p>)}</div>;
 
   return (

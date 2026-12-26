@@ -25,6 +25,13 @@
 
 المثبّت المحلي (`npm run package`) لا يعرف المستودع، فلا يحدّث نفسه. أول نسخة تُحدَّث هي التي يبنيها GitHub: تُثبَّت مرة واحدة فوق الحالية، في المجلد نفسه، والملفات تبقى.
 
+## نسخة Android
+
+1. اختبار آلي على محاكي في GitHub عند كل رفع (`.github/workflows/android.yml`).
+2. بعد نشر الوسم: `npm run package:android`، ثم `gh release upload vX.Y.Z release/Iusta-Causa-X.Y.Z.apk`.
+
+المفتاح في `~/.iusta-causa` على الحاسوب، خارج المشروع، ولا يوجد على GitHub. **ضياعه يمنع تحديث النسخ المثبتة على الهواتف**: احفظ نسخة منه على مفتاح USB.
+
 ## رسالة Windows SmartScreen
 
 | الحل | الأثر |

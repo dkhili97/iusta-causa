@@ -5,6 +5,7 @@ import { app, BrowserWindow, dialog, ipcMain, Menu, screen, session, shell, type
 import { isDoc, stamp, toHtml, escapeXml, type Doc } from '../src/app/document.ts';
 import { toDocx } from '../src/app/docx.ts';
 import { addCrash, addIdea, NOTE_STATUSES, PRIORITIES, syncSignals, type Crash, type Note, type NoteKind, type NoteStatus, type Priority, type Signal } from '../src/app/feedback.ts';
+import { writeExchange } from '../src/app/exchange.ts';
 import { Backups, checkBackup } from './backup.ts';
 import { FeedbackFile } from './feedback.ts';
 import { startUpdates, type UpdateState } from './updates.ts';
@@ -69,12 +70,13 @@ function noteSync(x: unknown): Note[] {
 
 const backups = new Backups(dataDir);
 
-async function exportBackup(store: Store): Promise<string | null> {
+async function exportBackup(store: Store, phone: boolean): Promise<string | null> {
   const [win] = BrowserWindow.getAllWindows();
-  const options = { defaultPath: join(app.getPath('documents'), `Iusta Causa ${localDay()}.db`), filters: [{ name: 'Iusta Causa', extensions: ['db'] }] };
+  const options = { defaultPath: join(app.getPath('documents'), `Iusta Causa ${localDay()}.${phone ? 'json' : 'db'}`), filters: [{ name: 'Iusta Causa', extensions: [phone ? 'json' : 'db'] }] };
   const { canceled, filePath } = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options);
   if (canceled || !filePath) return null;
-  copyFileSync(backups.make(store, 'manual'), filePath);
+  if (phone) writeFileSync(filePath, writeExchange(store.dump(), new Date().toISOString()));
+  else copyFileSync(backups.make(store, 'manual'), filePath);
   checkBackup(filePath);
   return basename(filePath);
 }
@@ -82,7 +84,7 @@ async function exportBackup(store: Store): Promise<string | null> {
 /** Choisit un fichier et le contrôle ; la restauration n'a lieu qu'après confirmation dans la fenêtre. */
 async function pickBackup(): Promise<{ name: string; cases: number } | null> {
   const [win] = BrowserWindow.getAllWindows();
-  const options = { properties: ['openFile' as const], filters: [{ name: 'Iusta Causa', extensions: ['db'] }] };
+  const options = { properties: ['openFile' as const], filters: [{ name: 'Iusta Causa', extensions: ['db', 'json'] }] };
   const { canceled, filePaths } = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
   const [path] = filePaths;
   if (canceled || !path) return null;
@@ -249,7 +251,7 @@ else {
     handle('cases:history', (id) => store.history(id));
     handle('backup:list', () => backups.list());
     handle('backup:make', () => { backups.make(store, 'manual'); return backups.list(); });
-    handle('backup:export', () => exportBackup(store));
+    handle('backup:export', (phone) => exportBackup(store, phone === true));
     handle('backup:pick', pickBackup);
     handle('backup:restore', (name) => {
       if (name !== null) backups.restore(store, backups.path(name));

@@ -9,6 +9,7 @@ import { buildRuleBook, type RawPack, type RawRules } from '../engine/rules.ts';
 import type { Backup } from '../../electron/backup.ts';
 import type { UpdateState } from '../../electron/updates.ts';
 import type { Doc } from '../app/document.ts';
+import type { Phone } from '../mobile/desk.ts';
 import type { Entry } from '../app/history.ts';
 import type { Crash, Note, NoteKind, NoteStatus, Priority, Signal } from '../app/feedback.ts';
 import { buildLibrary, type Article, type CaseLaw, type Glossary } from '../app/library.ts';
@@ -22,6 +23,8 @@ export const caselaw = caselawJson as CaseLaw;
 export const library = buildLibrary(book, articles, caselaw, glossary, openJson);
 
 export interface Desk {
+  /** Présent sur le téléphone seulement : page des nouvelles versions. */
+  phone?: { releases: string };
   list(): Promise<unknown[]>;
   save(draft: unknown): Promise<void>;
   remove(id: string): Promise<void>;
@@ -36,7 +39,8 @@ export interface Desk {
   backup: {
     list(): Promise<Backup[]>;
     make(): Promise<Backup[]>;
-    export(): Promise<string | null>;
+    /** `phone` : copie lisible par la version Android. */
+    export(phone?: boolean): Promise<string | null>;
     pick(): Promise<{ name: string; cases: number } | null>;
     /** `null` : le fichier choisi par `pick`. */
     restore(name: string | null): Promise<void>;
@@ -69,6 +73,11 @@ export interface Desk {
 declare global {
   interface Window {
     desk: Desk;
+    /** Enveloppe Android. */
+    phone?: Phone;
+    phoneReply?: (call: string, value: string | null) => void;
+    /** Touche « retour » d'Android. `false` : rien à fermer. */
+    phoneBack?: () => boolean;
   }
 }
 

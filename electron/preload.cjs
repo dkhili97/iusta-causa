@@ -13,7 +13,7 @@ contextBridge.exposeInMainWorld('desk', {
   backup: {
     list: () => ipcRenderer.invoke('backup:list'),
     make: () => ipcRenderer.invoke('backup:make'),
-    export: () => ipcRenderer.invoke('backup:export'),
+    export: (phone) => ipcRenderer.invoke('backup:export', phone === true),
     pick: () => ipcRenderer.invoke('backup:pick'),
     restore: (name) => ipcRenderer.invoke('backup:restore', name),
   },

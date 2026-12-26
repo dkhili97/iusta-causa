@@ -42,6 +42,7 @@ export function App(): ReactNode {
   const [viewId, setViewId] = useState('v_all');
   const [quick, setQuick] = useState<Quick>(null);
   const [finding, setFinding] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>('saved');
   const pending = useRef(new Map<string, Draft>());
@@ -53,7 +54,7 @@ export function App(): ReactNode {
   const openId = nav.now.caseId ?? null;
   const tr = useCallback((k: keyof typeof UI): string => UI[k][prefs.lang], [prefs.lang]);
   const say = useCallback((message: string, action?: ToastData['action']) => setToast({ id: Date.now(), message, ...(action ? { action } : {}) }), []);
-  const visit = useCallback((to: Place) => setNav((n) => go(n, to, window.scrollY)), []);
+  const visit = useCallback((to: Place) => { setMenuOpen(false); setNav((n) => go(n, to, window.scrollY)); }, []);
   const goBack = useCallback(() => setNav((n) => back(n, window.scrollY)), []);
   const goForward = useCallback(() => setNav((n) => forward(n, window.scrollY)), []);
   const closeToast = useCallback(() => setToast(null), []);
@@ -159,7 +160,11 @@ export function App(): ReactNode {
   useEffect(() => {
     const onHide = (): void => void flush();
     window.addEventListener('pagehide', onHide);
-    return () => window.removeEventListener('pagehide', onHide);
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      window.removeEventListener('pagehide', onHide);
+      document.removeEventListener('visibilitychange', onHide);
+    };
   }, [flush]);
 
   const schedule = useCallback(() => {
@@ -246,6 +251,28 @@ export function App(): ReactNode {
     };
   }, [create, goBack, goForward]);
 
+  // Sur un petit écran, le menu se referme dès qu'on a choisi.
+  useEffect(() => setMenuOpen(false), [nav.now, finding, suggesting]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: globalThis.KeyboardEvent): void => { if (e.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+  const canGoBack = nav.past.length > 0;
+  useEffect(() => {
+    window.phoneBack = () => {
+      const box = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1), float = document.querySelector<HTMLElement>('[popover]:popover-open');
+      if (box) box.close();
+      else if (float) float.hidePopover();
+      else if (menuOpen) setMenuOpen(false);
+      else if (canGoBack) goBack();
+      else return false;
+      return true;
+    };
+    return () => { delete window.phoneBack; };
+  }, [menuOpen, canGoBack, goBack]);
+
   const sendIdea = async (x: NewIdea): Promise<boolean> => {
     try {
       setNotes(await window.desk.feedback.add({ ...x, id: `n-${crypto.randomUUID().slice(0, 8)}`, area, text: scrub(x.text, knownNames(drafts ?? [])) }));
@@ -323,9 +350,10 @@ export function App(): ReactNode {
     <PrefsContext value={prefs}>
       <UndoContext value={undo}>
       <div className="app">
-        <Sidebar page={page} openId={open?.id ?? null} recent={recent} waiting={waiting} prefs={prefs} onPrefs={set} onPage={goTo} onOpen={openCase} onCreate={create} onFind={() => setFinding(true)} />
+        {menuOpen && <div className="veil" onClick={() => setMenuOpen(false)} />}
+        <Sidebar open={menuOpen} page={page} openId={open?.id ?? null} recent={recent} waiting={waiting} prefs={prefs} onPrefs={set} onPage={goTo} onOpen={openCase} onCreate={create} onFind={() => setFinding(true)} />
         <div className="content">
-          <TopBar onBack={nav.past.length > 0 ? goBack : null} onForward={nav.future.length > 0 ? goForward : null} crumbs={crumbs} onSuggest={() => setSuggesting(true)} onHelp={() => setHelping(true)} />
+          <TopBar menuOpen={menuOpen} onMenu={() => setMenuOpen((x) => !x)} onBack={nav.past.length > 0 ? goBack : null} onForward={nav.future.length > 0 ? goForward : null} crumbs={crumbs} onSuggest={() => setSuggesting(true)} onHelp={() => setHelping(true)} />
           {loadFailed && <p className="notice bad" role="alert">{UI.loadError[prefs.lang]}</p>}
           {saveState === 'error' && (
             <p className="notice bad" role="alert">{UI.saveError[prefs.lang]} <button type="button" onClick={() => void flush()}>{UI.retry[prefs.lang]}</button></p>

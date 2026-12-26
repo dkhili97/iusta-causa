@@ -73,6 +73,7 @@ export function FeedbackPage({ notes, onSuggest, onUpdate, onRemove }: {
   const [copied, setCopied] = useState(false);
   const phrase = t('handoffPhrase').replace('{file}', path);
   useEffect(() => void window.desk.feedback.path().then(setPath, () => undefined), []);
+  const { phone } = window.desk;
   const active = (n: Note): boolean => n.status === 'new' || n.status === 'planned';
   const list = sortNotes(notes).filter((n) => (origin === 'all' || (origin === 'mine') === mine(n)) && (closed || active(n)));
   const waiting = notes.filter(active);
@@ -85,11 +86,11 @@ export function FeedbackPage({ notes, onSuggest, onUpdate, onRemove }: {
       </div>
       <section className="panel handoff">
         <h2>{t('handoff')}</h2>
-        <p>{t('handoffText')}</p>
+        <p>{t(phone ? 'handoffPhone' : 'handoffText')}</p>
         <div className="actions">
-          <q className="phrase">{t('handoffPhrase').split('{file}')[0]}<bdi dir="ltr" className="path">{path}</bdi>{t('handoffPhrase').split('{file}')[1]}</q>
-          <button type="button" onClick={() => void navigator.clipboard.writeText(phrase).then(() => setCopied(true), () => setCopied(false))}><Icon name={copied ? 'check' : 'copy'} />{t(copied ? 'copied' : 'copy')}</button>
-          <button type="button" onClick={() => void window.desk.feedback.show()}><Icon name="files" />{t('showFile')}</button>
+          {!phone && <q className="phrase">{t('handoffPhrase').split('{file}')[0]}<bdi dir="ltr" className="path">{path}</bdi>{t('handoffPhrase').split('{file}')[1]}</q>}
+          {!phone && <button type="button" onClick={() => void navigator.clipboard.writeText(phrase).then(() => setCopied(true), () => setCopied(false))}><Icon name={copied ? 'check' : 'copy'} />{t(copied ? 'copied' : 'copy')}</button>}
+          <button type="button" onClick={() => void window.desk.feedback.show()}><Icon name="files" />{t(phone ? 'exportFile' : 'showFile')}</button>
         </div>
       </section>
       <div className="lib-tools">

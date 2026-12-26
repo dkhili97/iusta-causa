@@ -1,6 +1,6 @@
 {
   "name": "dismissal-control",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "Contrôle des procédures de licenciement et estimation des indemnités (droit tunisien)",
   "type": "module",
@@ -19,6 +19,8 @@
     "test:app": "vite build && node --test --test-timeout=60000 \"e2e/**/*.e2e.ts\"",
     "scan": "node scripts/scan.ts",
     "package": "node scripts/package.ts",
+    "package:android": "node scripts/android.ts",
+    "test:android": "node --test --test-timeout=180000 e2e/android.device.ts",
     "test:install": "node --test --test-timeout=240000 \"e2e/**/*.install.ts\""
   },
   "devDependencies": {

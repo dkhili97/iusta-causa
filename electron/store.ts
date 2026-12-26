@@ -1,10 +1,11 @@
 /** Stockage local des dossiers (SQLite intégré). Rien ne quitte le poste. */
 import { DatabaseSync } from 'node:sqlite';
 import { diffDraft, mergeChanges, MERGE_MINUTES, type Entry } from '../src/app/history.ts';
+import { MAX_CASE, type Exchange, type readExchange } from '../src/app/exchange.ts';
 import { isDraft } from '../src/app/questions.ts';
 
 const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-const MAX_SIZE = 1_000_000;
+const MAX_SIZE = MAX_CASE;
 const SETTINGS = new Set(['lang', 'theme', 'equivalents', 'bounds', 'autocheck', 'legacy']);
 /** Version de la structure. Toute évolution ajoute une étape dans `migrate`. */
 export const SCHEMA = 2;
@@ -81,6 +82,26 @@ export class Store {
     } finally {
       this.db.exec('DETACH src');
     }
+  }
+
+  /** Contenu complet, pour la version Android. */
+  dump(): Exchange {
+    const cases = this.list().filter(isDraft);
+    return { cases, history: Object.fromEntries(cases.map((d) => [d.id, this.history(d.id)])), workspace: this.workspace() };
+  }
+
+  /** Remplace les dossiers par ceux d'une copie du téléphone déjà contrôlée. Les réglages du poste restent. */
+  load(x: ReturnType<typeof readExchange>): void {
+    this.atomic(() => {
+      this.db.exec('DELETE FROM history; DELETE FROM cases;');
+      const add = this.db.prepare('INSERT INTO cases (id, json, updated_at) VALUES (?, ?, ?)');
+      const note = this.db.prepare('INSERT INTO history (case_id, at, json) VALUES (?, ?, ?)');
+      for (const d of x.cases) {
+        add.run(d.id, JSON.stringify(d), d.updatedAt);
+        for (const e of [...(x.history[d.id] ?? [])].reverse()) note.run(d.id, e.at, JSON.stringify(e.changes));
+      }
+      if (x.workspace) this.setWorkspace(x.workspace);
+    });
   }
 
   history(id: unknown): Entry[] {

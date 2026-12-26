@@ -15,3 +15,9 @@ docs/نصوص/
 feedback/
 release/
 build/
+# مفتاح توقيع نسخة Android: خارج المشروع دائما
+*.p12
+*.pass
+*.jks
+*.keystore
+*.apk

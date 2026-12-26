@@ -1,10 +1,11 @@
 # Iusta Causa
 
-مراقبة إجراءات الطرد وتقدير الغرامة وفق القانون التونسي. تطبيقة Windows محمولة، بالعربية والفرنسية، تعمل دون إنترنت.
+مراقبة إجراءات الطرد وتقدير الغرامة وفق القانون التونسي. تطبيقة Windows محمولة ونسخة Android، بالعربية والفرنسية، تعمل دون إنترنت.
 
-Contrôle des procédures de licenciement et estimation des dommages en droit tunisien. Application Windows portable, en arabe et en français, utilisable hors ligne.
+Contrôle des procédures de licenciement et estimation des dommages en droit tunisien. Application Windows portable et version Android, en arabe et en français, utilisable hors ligne.
 
 - **التنزيل | Télécharger :** [Releases](../../releases/latest)
+- **Android :** `.apk` في الصفحة نفسها | dans la même page
 - **الدليل | Guide :** [docs/دليل-الاستعمال.md](docs/دليل-الاستعمال.md)
 - **النسخ | Versions :** [CHANGELOG.md](CHANGELOG.md)
 

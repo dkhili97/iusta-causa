@@ -572,6 +572,57 @@ dialog::backdrop { background: rgb(8 18 32 / .5); }
   .modules { grid-template-columns: 1fr; }
 }
 
+.burger { display: none; }
+/* Téléphone et petite tablette : la fenêtre Windows ne descend jamais sous 900 px. */
+@media (max-width: 860px) {
+  :root { font-size: 16px; }
+  html, body { overflow-x: clip; }
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .burger { display: inline-flex; }
+  .topbar { min-height: 3.4rem; padding-inline: .5rem; }
+  .topbar [data-wide], .topbar .wide { display: none; }
+  .topbar nav { margin-inline: .3rem; }
+  .topbar li:not(:last-child) { display: none; } .topbar li:not(:first-child)::before { content: none !important; }
+  .sidebar { position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 30; width: min(300px, 84vw); height: 100dvh; padding: 1rem .8rem; visibility: hidden; translate: -100% 0; transition: translate .28s var(--out), visibility .28s; box-shadow: var(--float); }
+  [dir='rtl'] .sidebar { translate: 100% 0; }
+  .sidebar.open, [dir='rtl'] .sidebar.open { visibility: visible; translate: 0 0; }
+  .sidebar .wide { display: revert; } .sidebar .find kbd { display: none; }
+  .sidebar button.create, .sidebar button:not(.primary) { justify-content: flex-start; padding-inline: .7rem; min-height: 2.75rem; }
+  .sidebar .badge { position: static; margin-inline-start: auto; font-size: .8rem; }
+  .brand { justify-content: flex-start; padding-inline: .5rem; }
+  .veil { position: fixed; inset: 0; z-index: 29; background: rgb(8 18 32 / .5); }
+  .page, .case { padding: 1rem .9rem 3rem; }
+  h1 { font-size: 1.55rem; }
+  .content > .notice { margin-inline: .9rem; }
+  .panel { padding: 1rem; }
+  button, select, input:not([type='checkbox'], [type='radio']) { min-height: 2.75rem; }
+  button.link { min-height: 0; }
+  .starts, .home-grid, .two { grid-template-columns: minmax(0, 1fr); }
+  .case-body { grid-template-columns: minmax(0, 1fr); }
+  aside { position: static; max-height: none; }
+  .case-head .title { min-width: 0; font-size: 1.25rem; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -.9rem; padding-inline: .9rem; }
+  .tabs button { flex: none; white-space: nowrap; }
+  .tabs::after { content: none; } .tabs button[aria-selected='true'] { box-shadow: inset 0 -3px var(--accent); }
+  .step-head { gap: .7rem; padding: .6rem .7rem; }
+  .step-head .state { font-size: .85rem; }
+  .step-body { padding: .3rem .9rem 1.1rem; }
+  .path-steps > li:not(:last-child)::after { inset-inline-start: calc(.7rem + 21px); }
+  .path-steps > li.open::after { display: none; }
+  .answers { padding: .9rem; }
+  .points > li { grid-template-columns: minmax(0, 1fr); }
+  .questions nav ol { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .questions nav li { flex: none; }
+  .menu { position: fixed; inset: auto .6rem .6rem; width: auto; max-width: none; max-height: 70dvh; overflow-y: auto; margin: 0; position-area: none; }
+  dialog { max-width: calc(100vw - 1.2rem); }
+  .doc-list { grid-template-columns: minmax(0, 1fr); }
+  .doc-head { flex-wrap: wrap; }
+  .toasts { bottom: .8rem; }
+  .reading, .item { grid-template-columns: minmax(0, 1fr); } .reading dl { flex-wrap: wrap; justify-content: space-between; } .reading dl > div { min-width: 0; }
+  .axes li { grid-template-columns: minmax(0, 1fr) auto; } .axes li > :nth-child(2):not(.off-axis) { grid-column: 1 / -1; grid-row: 2; } .axes .off-axis { grid-column: 1 / -1; }
+  .item .num, .scenario .num { white-space: normal; }
+  .month-nav { flex-wrap: wrap; } .month-nav h2 { flex: 1; min-width: 7em; }
+}
+
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::picker(select), ::picker-icon { transition: none !important; } }
 
 /* Mouvement : il montre d'où vient une chose ou ce qui a changé. Un montant n'est jamais animé chiffre par chiffre. */
