@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aucune permission : ni réseau, ni contacts, ni fichiers. Écrans natifs, sans page web. L'application ne peut rien envoyer. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tn.iustacausa.mobile">
+  <application
+      android:name="tn.iustacausa.mobile.App" android:label="@string/app_name" android:icon="@mipmap/icon" android:theme="@style/Light"
+      android:allowBackup="false" android:dataExtractionRules="@xml/no_transfer" android:supportsRtl="true"
+      android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="false">
+    <activity android:name="tn.iustacausa.mobile.Main" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|locale|layoutDirection|density|fontScale">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+    <provider android:name="tn.iustacausa.mobile.SharedFiles" android:authorities="tn.iustacausa.mobile.partage" android:exported="false" android:grantUriPermissions="true" />
+  </application>
+</manifest>

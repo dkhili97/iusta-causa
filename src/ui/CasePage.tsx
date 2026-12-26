@@ -126,7 +126,7 @@ export function CasePage({ draft, properties, saveState, tab, doc, onPlace, onCh
     show(next.id);
     document.getElementById(`tab-${next.id}`)?.focus();
   };
-  // Sur un téléphone, les onglets défilent : montrer celui qui est ouvert.
+  // Fenêtre étroite : montrer l'onglet ouvert.
   useEffect(() => {
     const e = document.getElementById(`tab-${tab}`), bar = e?.parentElement;
     if (!e || !bar) return;

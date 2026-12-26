@@ -19,7 +19,7 @@ import { LibraryPage } from './LibraryPage.tsx';
 import { withMotion } from './motion.ts';
 import { PrefsContext, type Prefs } from './parts.tsx';
 import { areaOf, PAGES, TABS, type Page, type Place, type Tab } from './places.ts';
-import { BottomBar, Finder, Shortcuts, Sidebar, Toast, TopBar, ToTop, type Crumb, type ToastData } from './Shell.tsx';
+import { Finder, Shortcuts, Sidebar, Toast, TopBar, ToTop, type Crumb, type ToastData } from './Shell.tsx';
 import { SettingsPage } from './SettingsPage.tsx';
 import { UndoContext, type Undo } from './undo.ts';
 
@@ -42,7 +42,6 @@ export function App(): ReactNode {
   const [viewId, setViewId] = useState('v_all');
   const [quick, setQuick] = useState<Quick>(null);
   const [finding, setFinding] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>('saved');
   const pending = useRef(new Map<string, Draft>());
@@ -54,7 +53,7 @@ export function App(): ReactNode {
   const openId = nav.now.caseId ?? null;
   const tr = useCallback((k: keyof typeof UI): string => UI[k][prefs.lang], [prefs.lang]);
   const say = useCallback((message: string, action?: ToastData['action']) => setToast({ id: Date.now(), message, ...(action ? { action } : {}) }), []);
-  const visit = useCallback((to: Place) => { setMenuOpen(false); setNav((n) => go(n, to, window.scrollY)); }, []);
+  const visit = useCallback((to: Place) => setNav((n) => go(n, to, window.scrollY)), []);
   const goBack = useCallback(() => setNav((n) => back(n, window.scrollY)), []);
   const goForward = useCallback(() => setNav((n) => forward(n, window.scrollY)), []);
   const closeToast = useCallback(() => setToast(null), []);
@@ -108,16 +107,12 @@ export function App(): ReactNode {
         setWorkspace(parseWorkspace(w));
         const good = list.filter(isDraft);
         setDrafts(good);
-        // L'écran de démarrage d'Android reste jusqu'au premier affichage complet.
-        // Pas de requestAnimationFrame : rien n'est dessiné tant que cet écran est là.
-        window.setTimeout(() => window.phone?.ready(), 30);
         if (good.length < list.length) {
           const n = list.length - good.length;
           say(`${UI.unreadable[s['lang'] === 'fr' ? 'fr' : 'ar']} (${n})`);
           void window.desk.feedback.crash({ name: 'UnreadableDraft', message: 'saved draft rejected by isDraft', stack: '', area: 'files' }).then(setNotes, () => undefined);
         }
       } catch {
-        window.phone?.ready();
         setLoadFailed(true);
       }
     })();
@@ -255,28 +250,6 @@ export function App(): ReactNode {
     };
   }, [create, goBack, goForward]);
 
-  // Sur un petit écran, le menu se referme dès qu'on a choisi.
-  useEffect(() => setMenuOpen(false), [nav.now, finding, suggesting]);
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: globalThis.KeyboardEvent): void => { if (e.key === 'Escape') setMenuOpen(false); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [menuOpen]);
-  const canGoBack = nav.past.length > 0;
-  useEffect(() => {
-    window.phoneBack = () => {
-      const box = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1), float = document.querySelector<HTMLElement>('[popover]:popover-open');
-      if (box) box.close();
-      else if (float) float.hidePopover();
-      else if (menuOpen) setMenuOpen(false);
-      else if (canGoBack) goBack();
-      else return false;
-      return true;
-    };
-    return () => { delete window.phoneBack; };
-  }, [menuOpen, canGoBack, goBack]);
-
   const sendIdea = async (x: NewIdea): Promise<boolean> => {
     try {
       setNotes(await window.desk.feedback.add({ ...x, id: `n-${crypto.randomUUID().slice(0, 8)}`, area, text: scrub(x.text, knownNames(drafts ?? [])) }));
@@ -354,8 +327,7 @@ export function App(): ReactNode {
     <PrefsContext value={prefs}>
       <UndoContext value={undo}>
       <div className="app">
-        {menuOpen && <div className="veil" onClick={() => setMenuOpen(false)} />}
-        <Sidebar open={menuOpen} page={page} openId={open?.id ?? null} recent={recent} waiting={waiting} prefs={prefs} onPrefs={set} onPage={goTo} onOpen={openCase} onCreate={create} onFind={() => setFinding(true)} />
+        <Sidebar page={page} openId={open?.id ?? null} recent={recent} waiting={waiting} prefs={prefs} onPrefs={set} onPage={goTo} onOpen={openCase} onCreate={create} onFind={() => setFinding(true)} />
         <div className="content">
           <TopBar onBack={nav.past.length > 0 ? goBack : null} onForward={nav.future.length > 0 ? goForward : null} crumbs={crumbs} onSuggest={() => setSuggesting(true)} onHelp={() => setHelping(true)} />
           {loadFailed && <p className="notice bad" role="alert">{UI.loadError[prefs.lang]}</p>}
@@ -387,7 +359,6 @@ export function App(): ReactNode {
           </Boundary>
           <ToTop />
         </div>
-        <BottomBar page={page} inCase={open !== undefined} waiting={waiting} menuOpen={menuOpen} onPage={goTo} onMenu={() => setMenuOpen((x) => !x)} onStart={startPath} onCreate={create} />
       </div>
       <Finder open={finding} onClose={() => setFinding(false)} drafts={all} onPage={goTo} onOpen={openCase} onCreate={create} onSuggest={() => setSuggesting(true)} onTab={open ? onPlace : null} />
       <SuggestDialog open={suggesting} area={area} onClose={() => setSuggesting(false)} onSend={sendIdea} />

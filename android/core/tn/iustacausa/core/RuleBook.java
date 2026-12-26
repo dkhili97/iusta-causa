@@ -83,7 +83,7 @@ public final class RuleBook {
     return out;
   }
 
-  static String decision(Map<String, Object> decisions, String ruleId) {
+  public static String decision(Map<String, Object> decisions, String ruleId) {
     return decisions == null ? null : Json.str(Json.map(decisions.get(ruleId)), "decision");
   }
 

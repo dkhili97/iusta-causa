@@ -8,7 +8,7 @@ import type { UiKey } from '../app/strings.ts';
 import { newDoc, TEMPLATES } from '../app/templates.ts';
 import { resolveRule } from '../engine/rules.ts';
 import { book, localToday } from './data.ts';
-import { Result, Share, useExport } from './DocumentsTab.tsx';
+import { Result, useExport } from './DocumentsTab.tsx';
 import { Icon, type IconName } from './icons.tsx';
 import { Both, DateText, Rich, RULE_STATUS, Segmented, SEVERITY, Span, StatusMark, useText } from './parts.tsx';
 import type { Tab } from './places.ts';
@@ -144,7 +144,7 @@ function OpinionView({ opinion, path, facts, draft, onTab, onOpen }: { onOpen: (
   if (!audit && path.steps.length > 1 && !path.steps.some((s) => s.id === 'decision')) {
     return <section className="verdict-card reserved"><h2>{t('opinionSmall')}</h2><p>{t('opinionSmallNote')}</p></section>;
   }
-  const save = (format: 'docx' | 'pdf' | 'share'): void => void run(auditReport(draft, lang, localToday(), book), format);
+  const save = (format: 'docx' | 'pdf'): void => void run(auditReport(draft, lang, localToday(), book), format);
   const group = (key: UiKey, list: Point[], fix: boolean): ReactNode => list.length > 0 && <section className="panel"><h2>{t(key)} <bdi className="num muted">{list.length}</bdi></h2><Points list={list} fix={fix} {...(key === 'opinionOk' ? {} : { onOpen })} /></section>;
   return (
     <div className="stack">
@@ -170,7 +170,6 @@ function OpinionView({ opinion, path, facts, draft, onTab, onOpen }: { onOpen: (
         <div className="actions">
           <button type="button" disabled={busy} onClick={() => save('docx')}><Icon name="download" />{t('docWord')}</button>
           <button type="button" disabled={busy} onClick={() => save('pdf')}><Icon name="download" />{t('docPdf')}</button>
-          <Share disabled={busy} onShare={() => save('share')} />
         </div>
         <Result message={message} />
       </section>

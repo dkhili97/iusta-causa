@@ -5,8 +5,10 @@ const t = (ar: string, fr: string): Text2 => ({ ar, fr });
 
 export const UI = {
   appName: t('Iusta Causa', 'Iusta Causa'),
-  quickBar: t('تنقل سريع', 'Navigation rapide'),
   homeShort: t('الرئيسية', 'Accueil'),
+  dateNone: { ar: 'اختر', fr: 'Choisir' }, dateClear: { ar: 'محو', fr: 'Effacer' }, viewList: { ar: 'قائمة', fr: 'Liste' },
+  dayEmpty: { ar: 'لا شيء في هذا اليوم.', fr: 'Rien ce jour-là.' }, monthAll: { ar: 'بقية الشهر', fr: 'Le reste du mois' },
+  guideFindPhone: { ar: 'المس العدسة أعلى الشاشة ثم اكتب.', fr: "Touchez la loupe en haut de l'écran, puis tapez." },
   newBlank: t('ملف فارغ', 'Dossier vide'),
   docShare: t('مشاركة', 'Partager'),
   openMenu: t('القائمة', 'Menu'),

@@ -25,6 +25,6 @@ Si le dossier `feedback/` n'existe pas, l'application n'a encore rien noté depu
 - Pas de mot de passe ni de chiffrement (décision D-07) ; application portable, données dans `data` à côté du programme (D-08).
 - Toute évolution de la base ajoute une étape de migration dans `electron/store.ts` et un essai.
 - Vérifier : `npm run typecheck`, `npm run test:coverage`, `npm run test:app`, et avant une version `npm run test:install`.
-- Android : `npm run package:android` (clé hors du projet), essai sur émulateur dans GitHub. Même écrans ; tout nouveau service passe aussi par `src/mobile/desk.ts`.
+- Android : `npm run package:android` (clé hors du projet), essai sur émulateur dans GitHub. Application native en Java (`android/`), sans page web : le moteur est réécrit et doit répondre comme la version Windows. Toute évolution de `src/engine`, `src/app` ou `src/ui` se reporte dans `android/`, puis `npm run check:android` compare les deux et touche tous les écrans.
 - Construire : `npm run package`. Publier : `docs/النشر-على-GitHub.md`.
 - Ni dépôt, ni envoi, ni publication sans accord de l'utilisateur.
