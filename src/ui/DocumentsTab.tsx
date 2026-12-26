@@ -10,7 +10,7 @@ import { Icon } from './icons.tsx';
 import { DateText, Segmented, useText } from './parts.tsx';
 import { useUndo } from './undo.ts';
 
-type Format = 'docx' | 'pdf';
+type Format = 'docx' | 'pdf' | 'share';
 type Message = { ok: boolean; name?: string } | null;
 
 /** Enregistre un document ; `null` si l'utilisateur annule. */
@@ -37,6 +37,12 @@ export function Result({ message }: { message: Message }): ReactNode {
   const { t, colon } = useText();
   if (!message) return null;
   return <p role="status" className={message.ok ? 'ok' : 'bad'}>{message.ok ? <>{t('docDone')}{colon}<bdi>{message.name}</bdi></> : t('docFailed')}</p>;
+}
+
+/** Sur le téléphone, envoie le fichier Word vers l'application choisie. */
+export function Share({ disabled, onShare }: { disabled: boolean; onShare: () => void }): ReactNode {
+  const { t } = useText();
+  return window.desk.phone ? <button type="button" disabled={disabled} onClick={onShare}><Icon name="share" />{t('docShare')}</button> : null;
 }
 
 function Paper({ doc }: { doc: Doc }): ReactNode {
@@ -135,6 +141,7 @@ function Editor({ draft, saved, tpl, today, onChange, onBack }: { draft: Draft; 
             <div className="actions">
               <button type="button" className="primary" disabled={busy || missing.length > 0} onClick={() => void save('docx', false)}><Icon name="download" />{t('docWord')}</button>
               <button type="button" className="primary" disabled={busy || missing.length > 0} onClick={() => void save('pdf', false)}><Icon name="download" />{t('docPdf')}</button>
+              <Share disabled={busy || missing.length > 0} onShare={() => void save('share', false)} />
               <button type="button" disabled={busy} onClick={() => void save('docx', true)}>{t('docDraftWord')}</button>
               <button type="button" disabled={busy} onClick={() => void save('pdf', true)}>{t('docDraftPdf')}</button>
             </div>
@@ -172,6 +179,7 @@ export function DocumentsTab({ draft, today, openId, onOpen, onChange }: { draft
           <select aria-label={t('docLang')} value={reportLang} onChange={(e) => setReportLang(e.target.value as Lang)}><option value="ar" lang="ar">العربية</option><option value="fr" lang="fr">Français</option></select>
           <button type="button" disabled={busy} onClick={() => report('docx')}><Icon name="download" />{t('docWord')}</button>
           <button type="button" disabled={busy} onClick={() => report('pdf')}><Icon name="download" />{t('docPdf')}</button>
+          <Share disabled={busy} onShare={() => report('share')} />
         </div>
         <Result message={message} />
       </section>

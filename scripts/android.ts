@@ -58,9 +58,12 @@ cpSync(join(src, 'res'), res, { recursive: true });
 mkdirSync(join(res, 'drawable-nodpi'), { recursive: true });
 copyFileSync(join(root, 'packaging', 'icon.png'), join(res, 'drawable-nodpi', 'logo.png'));
 if (arg.test) writeFileSync(join(res, 'values', 'values.xml'), readFileSync(join(res, 'values', 'values.xml'), 'utf8').replace('>Iusta Causa<', '>Iusta Causa Essai<'));
+// Deux applications installées côte à côte ne peuvent pas partager la même adresse.
+const manifest = join(stage, 'AndroidManifest.xml');
+writeFileSync(manifest, readFileSync(join(src, 'AndroidManifest.xml'), 'utf8').replace('tn.iustacausa.mobile.partage', arg.test ? 'tn.iustacausa.essai.partage' : 'tn.iustacausa.mobile.partage'));
 const aapt2 = join(tools, `aapt2${exe}`), raw = join(stage, 'raw.apk');
 run(aapt2, ['compile', '--dir', res, '-o', join(stage, 'res.zip')]);
-run(aapt2, ['link', '-I', platform, '--manifest', join(src, 'AndroidManifest.xml'), '-A', assets, '-o', raw, '--min-sdk-version', '26', '--target-sdk-version', '35',
+run(aapt2, ['link', '-I', platform, '--manifest', manifest, '-A', assets, '-o', raw, '--min-sdk-version', '26', '--target-sdk-version', '35',
   '--version-code', String(major * 10_000 + minor * 100 + patch), '--version-name', version, '-0', 'woff2', ...(arg.test ? ['--rename-manifest-package', 'tn.iustacausa.essai', '--debug-mode'] : []), join(stage, 'res.zip')]);
 const java = join(src, 'java', 'tn', 'iustacausa', 'mobile');
 run(jdk('javac'), ['--release', '17', '-Xlint:-options', '-encoding', 'UTF-8', '-classpath', platform, '-d', join(stage, 'classes'), ...readdirSync(java).map((f) => join(java, f))]);

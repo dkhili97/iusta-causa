@@ -35,7 +35,7 @@ export interface SavedDoc {
   /** Texte remanié par l'utilisateur, avec ses {repères}. */
   text?: string;
   createdAt: string;
-  exports?: { on: string; format: 'docx' | 'pdf'; draft: boolean }[];
+  exports?: { on: string; format: 'docx' | 'pdf' | 'share'; draft: boolean }[];
 }
 
 export type SanctionKind = 'verbal' | 'warning' | 'blame' | 'short' | 'long' | 'demotion';

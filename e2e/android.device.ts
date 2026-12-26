@@ -15,7 +15,7 @@ let old = false;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function open(): Promise<void> {
-  await sh(`am start -W -n ${ACTIVITY}`);
+  console.log((await sh(`am start -W -n ${ACTIVITY}`)).match(/TotalTime: \d+/)?.[0]);
   page = await (await device.webView({ pkg: PKG })).page();
   page.setDefaultTimeout(20_000);
   await page.getByRole('heading', { level: 1 }).waitFor();
@@ -137,10 +137,16 @@ test('enregistrer une copie, puis la relire ; impression en A4', async (t) => {
   await page.locator('table.db').getByRole('button', { name: 'ملف الهاتف', exact: true }).click();
   await page.getByRole('tab', { name: 'المسار والتدقيق' }).click();
   await page.locator('.path-head').getByRole('radio', { name: 'الرأي' }).check();
+  await page.getByRole('button', { name: 'مشاركة' }).click();
+  await front(/chooser|resolver/i);
+  await pause(1500);
+  await shot('device-5-share');
+  await sh('input keyevent KEYCODE_BACK');
+  await front(new RegExp(PKG));
   await page.getByRole('button', { name: 'تصدير PDF' }).click();
   await front(/printspooler/i);
   await pause(4000);
-  await shot('device-5-pdf');
+  await shot('device-6-pdf');
   assert.match(await sh('uiautomator dump /sdcard/ecran.xml >/dev/null 2>&1; cat /sdcard/ecran.xml'), /ISO A4[\s\S]*1\/[1-9]/);
   await sh('input keyevent KEYCODE_BACK');
 });

@@ -19,10 +19,13 @@ const shell = (): void => {
   w['phone'] = {
     info: () => JSON.stringify({ version: '9.9.9', releases: 'https://github.com/example/example/releases/latest' }),
     list: (p: string) => JSON.stringify(Object.keys(localStorage).filter((k) => k.startsWith(p))),
+    ready: () => { w['shown'] = true; },
+    readAll: (p: string) => JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith(p)).map((k) => [k, localStorage.getItem(k)]))),
     read: (n: string) => localStorage.getItem(n) ?? undefined,
     write: (n: string, t: string) => { localStorage.setItem(n, t); return true; },
     remove: (n: string) => { localStorage.removeItem(n); return true; },
     save: (c: string, name: string, _m: string, b: string) => { out.push(name); w['saved'] = new TextDecoder().decode(Uint8Array.from(atob(b), (x) => x.charCodeAt(0))); reply(c, name); },
+    share: (c: string, name: string) => { out.push(`share:${name}`); reply(c, null); },
     print: (c: string, name: string) => { out.push(`print:${name}`); reply(c, null); },
     pick: (c: string) => reply(c, JSON.stringify({ name: 'copie.json', text: w['saved'] })),
   };
@@ -73,6 +76,10 @@ after(() => browser?.close());
 test('كل الصفحات تسع شاشة الهاتف، بالعربية والفرنسية', async () => {
   await fits('home');
   await shot('m1-home');
+  assert.equal(await page.evaluate(() => (window as unknown as { shown?: boolean }).shown), true);
+  await page.locator('.fab').click();
+  await shot('m2-new');
+  assert.equal(await back(), true);
   await page.locator('.burger').click();
   await shot('m2-menu');
   await page.locator('.veil').click({ position: { x: 20, y: 300 } });
@@ -86,6 +93,10 @@ test('كل الصفحات تسع شاشة الهاتف، بالعربية وال
   await page.locator('#menu').getByRole('button', { name: 'Français' }).click();
   await back();
   for (const name of ['Tableau de bord', 'Dossiers', 'Calendrier', 'Copies et mises à jour']) { await menu(name); await fits(name); }
+  await page.getByRole('button', { name: 'Copier maintenant' }).click();
+  await page.locator('.backups li').first().waitFor();
+  await fits('copie');
+  await page.locator('.backups').scrollIntoViewIfNeeded();
   await shot('m5-settings');
 });
 
@@ -100,8 +111,9 @@ test('كل تبويبات الملف تسع الشاشة', async () => {
 });
 
 test('المسار على الهاتف، ثم زر الرجوع، ثم إعادة الفتح', async () => {
-  await menu('Tableau de bord');
-  await page.getByRole('button', { name: /Nouvelle procédure pas à pas/ }).click();
+  await page.locator('.bottom').getByRole('button', { name: 'Accueil' }).click();
+  await page.locator('.fab').click();
+  await page.locator('.choice').filter({ hasText: 'Nouvelle procédure pas à pas' }).click();
   await page.getByLabel('Titre du dossier').fill('Mobile 1');
   await page.locator('#f-motive').getByRole('radio', { name: 'Faute reprochée au salarié' }).check();
   await page.getByRole('button', { name: 'Étape suivante' }).click();
@@ -117,6 +129,8 @@ test('المسار على الهاتف، ثم زر الرجوع، ثم إعاد�
   await page.locator('.path-head').getByRole('radio', { name: 'Avis' }).check();
   await fits('opinion');
   await shot('m9-opinion');
+  await page.getByRole('button', { name: 'Partager' }).click();
+  await page.waitForFunction(() => (window as unknown as { out: string[] }).out.some((x) => x.startsWith('share:')));
   await page.getByRole('button', { name: 'Exporter en Word' }).click();
   await page.waitForFunction(() => (window as unknown as { out: string[] }).out.some((x) => x.endsWith('.docx')));
   await page.getByText('Enregistré', { exact: true }).first().waitFor();

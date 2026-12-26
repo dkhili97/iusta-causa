@@ -5,6 +5,10 @@ const t = (ar: string, fr: string): Text2 => ({ ar, fr });
 
 export const UI = {
   appName: t('Iusta Causa', 'Iusta Causa'),
+  quickBar: t('تنقل سريع', 'Navigation rapide'),
+  homeShort: t('الرئيسية', 'Accueil'),
+  newBlank: t('ملف فارغ', 'Dossier vide'),
+  docShare: t('مشاركة', 'Partager'),
   openMenu: t('القائمة', 'Menu'),
   dataPhone: t('ملفاتك داخل هذه التطبيقة على هذا الهاتف فقط، ولا إذن لها باستعمال الإنترنت. حذف التطبيقة يحذفها: احفظ نسخة خارجها.', "Vos dossiers sont dans cette application, sur ce téléphone seulement ; elle n'a pas accès à Internet. La désinstaller les efface : gardez une copie ailleurs."),
   dataPhoneWarning: t('لا كلمة سر ولا تشفير خاص بالتطبيقة. اقفل الهاتف برمز.', "Pas de mot de passe ni de chiffrement propre à l'application. Verrouillez le téléphone par un code."),

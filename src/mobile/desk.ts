@@ -8,16 +8,21 @@ import type { Entry } from '../app/history.ts';
 import { isDraft } from '../app/questions.ts';
 import type { Desk } from '../ui/data.ts';
 
-/** Opérations offertes par l'enveloppe Android. Les trois dernières répondent plus tard par `window.phoneReply`. */
+/** Opérations offertes par l'enveloppe Android. Les quatre dernières répondent plus tard par `window.phoneReply`. */
 export interface Phone {
   info(): string;
+  /** Premier écran affiché : retire l'écran de démarrage. */
+  ready(): void;
   list(prefix: string): string;
+  /** Tous les fichiers d'un préfixe en un seul appel : `{ nom: contenu }`. */
+  readAll(prefix: string): string;
   /** Fichier absent : `null` en Java, que le pont Android rend `undefined`. */
   read(name: string): string | null | undefined;
   /** Écriture entière ou rien. `false` en cas d'échec. */
   write(name: string, text: string): boolean;
   remove(name: string): boolean;
   save(call: string, name: string, mime: string, base64: string): void;
+  share(call: string, name: string, mime: string, base64: string): void;
   print(call: string, name: string, html: string): void;
   pick(call: string): void;
 }
@@ -32,7 +37,7 @@ export function toBase64(bytes: Uint8Array): string {
   return btoa(s);
 }
 
-export function phoneDesk(phone: Phone, now: () => Date = () => new Date()): { desk: Desk; reply: (call: string, value: string | null) => void } {
+export function phoneDesk(phone: Phone, now: () => Date = () => new Date()): { desk: Desk; reply: (call: string, value: string | null) => void; daily: () => void } {
   const { version, releases } = JSON.parse(phone.info()) as { version: string; releases: string };
   const day = (): string => now().toLocaleDateString('en-CA');
   const read = (name: string): string | null => phone.read(name) ?? null;
@@ -49,7 +54,8 @@ export function phoneDesk(phone: Phone, now: () => Date = () => new Date()): { d
     }
   };
   const names = (prefix: string): string[] => JSON.parse(phone.list(prefix)) as string[];
-  const cases = (): unknown[] => names('case.').flatMap((n) => { const x = get(n); return x === undefined ? [] : [x]; });
+  const parse = (s: string): unknown[] => { try { return [JSON.parse(s) as unknown]; } catch { return []; } };
+  const cases = (): unknown[] => Object.values(JSON.parse(phone.readAll('case.')) as Record<string, string>).flatMap(parse);
   const entries = (id: string): Entry[] => { const x = get(`history.${id}`); return Array.isArray(x) ? (x as Entry[]) : []; };
   const newest = (a: unknown, b: unknown): number => (String((a as { updatedAt?: unknown }).updatedAt) < String((b as { updatedAt?: unknown }).updatedAt) ? 1 : -1);
 
@@ -145,6 +151,7 @@ export function phoneDesk(phone: Phone, now: () => Date = () => new Date()): { d
       if (doc.createdOn !== day()) throw new RangeError('date de création refusée');
       const name = `${doc.title.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(0, 80)} ${doc.createdOn}${doc.draft ? (doc.lang === 'ar' ? ' مسودة' : ' brouillon') : ''}`;
       if (format === 'docx') return ask((c) => phone.save(c, `${name}.docx`, DOCX, toBase64(toDocx(doc))));
+      if (format === 'share') return ask((c) => phone.share(c, `${name}.docx`, DOCX, toBase64(toDocx(doc))));
       const page = toHtml(doc).replace('</body>', `<p class="note" style="text-align:center;margin-top:24pt">${escapeXml(stamp(doc))}</p></body>`);
       // Android ouvre sa propre fenêtre d'impression, où l'on choisit « PDF ».
       return ask((c) => phone.print(c, name, page));
@@ -186,12 +193,12 @@ export function phoneDesk(phone: Phone, now: () => Date = () => new Date()): { d
     },
   };
 
-  // Une fois par jour, à l'ouverture. Un échec ne doit pas empêcher de travailler, mais il est noté.
-  try {
+  // Une fois par jour. Un échec ne doit pas empêcher de travailler, mais il est noté.
+  const daily = (): void => { try {
     if (names('case.').length > 0 && !names('backup.').some((n) => n.startsWith(`backup.auto-${day()}`))) make('auto');
   } catch (e) {
     void desk.feedback.crash({ name: 'BackupError', message: String(e), stack: '', area: 'settings' }).catch(() => undefined);
-  }
-  return { desk, reply };
+  } };
+  return { desk, reply, daily };
 }
 

@@ -22,15 +22,18 @@ function fake(files = new Map<string, string>()) {
     info: () => JSON.stringify({ version: '9.9.9', releases: 'https://example.test/' }),
     list: (p) => JSON.stringify([...files.keys()].filter((k) => k.startsWith(p))),
     // Comme le vrai pont Android : `undefined`, jamais `null`.
+    ready: () => undefined,
+    readAll: (p) => JSON.stringify(Object.fromEntries([...files].filter(([k]) => k.startsWith(p)))),
     read: (n) => files.get(n),
     write: (n, t) => { if (full) return false; assert.match(n, /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/); files.set(n, t); return true; },
     remove: (n) => files.delete(n),
     save: (c, name, _m, b) => { out.push({ name, text: Buffer.from(b, 'base64').toString('utf8') }); queueMicrotask(() => reply(c, answers.save)); },
+    share: (c, name) => { out.push({ name: `share:${name}`, text: '' }); queueMicrotask(() => reply(c, null)); },
     print: (c, name, html) => { out.push({ name, text: html }); queueMicrotask(() => reply(c, null)); },
     pick: (c) => queueMicrotask(() => reply(c, answers.pick)),
   };
   let clock = new Date(2026, 11, 26, 10, 0, 0);
-  const start = () => { const x = phoneDesk(phone, () => clock); reply = x.reply; return x.desk; };
+  const start = () => { const x = phoneDesk(phone, () => clock); reply = x.reply; x.daily(); return x.desk; };
   return { files, out, answers, start, at: (d: Date) => { clock = d; }, fill: (x: boolean) => { full = x; } };
 }
 
@@ -143,6 +146,8 @@ describe('نسخة الهاتف', () => {
     assert.equal(await desk.exportDoc(doc, 'pdf'), null);
     assert.match(p.out[1]?.text ?? '', /أُنشئت هذه الوثيقة في 26\/12\/2026/);
     await assert.rejects(desk.exportDoc({ ...doc, createdOn: '2026-12-01' }, 'docx'));
+    assert.equal(await desk.exportDoc(doc, 'share'), null);
+    assert.equal(p.out.at(-1)?.name, 'share:وثيقة   1 2026-12-26.docx');
     p.answers.save = '!';
     await assert.rejects(desk.exportDoc(doc, 'docx'));
   });

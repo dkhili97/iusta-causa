@@ -572,13 +572,26 @@ dialog::backdrop { background: rgb(8 18 32 / .5); }
   .modules { grid-template-columns: 1fr; }
 }
 
-.burger { display: none; }
+.bottom { display: none; }
 /* Téléphone et petite tablette : la fenêtre Windows ne descend jamais sous 900 px. */
 @media (max-width: 860px) {
   :root { font-size: 16px; }
   html, body { overflow-x: clip; }
   .app { grid-template-columns: minmax(0, 1fr); }
-  .burger { display: inline-flex; }
+  /* Gestes d'application : pas de halo ni de sélection accidentelle sur les commandes. */
+  html { -webkit-tap-highlight-color: transparent; }
+  button, .tabs, .bottom, summary, nav { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .content { padding-bottom: 4.6rem; }
+  .bottom { position: fixed; inset: auto 0 0; z-index: 20; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; height: 4.1rem; background: var(--surface); border-top: 1px solid var(--line); }
+  .bottom > button { position: relative; display: grid; justify-items: center; gap: .1rem; height: 100%; padding: .3rem 0; border: 0; border-radius: 0; font-size: .8rem; color: var(--ink2); }
+  .bottom > button[aria-current] { color: var(--accent); font-weight: 600; }
+  .bottom > button[aria-current]::before { content: ''; position: absolute; top: 0; width: 2.4rem; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
+  .bottom > button.fab { justify-self: center; width: 3.1rem; height: 3.1rem; min-height: 0; padding: 0; place-content: center; border-radius: 1rem; color: var(--on-accent); }
+  .bottom .dot { position: absolute; top: .5rem; inset-inline-end: 1.2rem; width: .55rem; height: .55rem; border-radius: 50%; background: var(--c-red); }
+  .choice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center; padding: .8rem; text-align: start; }
+  .choice .icon { color: var(--accent); } .choice strong { display: block; font-weight: 600; }
+  /* Le clavier prend déjà la moitié de l'écran. */
+  .app:has(input:not([type='checkbox'], [type='radio'], [type='date']):focus, textarea:focus) .bottom { display: none; }
   .topbar { min-height: 3.4rem; padding-inline: .5rem; }
   .topbar [data-wide], .topbar .wide { display: none; }
   .topbar nav { margin-inline: .3rem; }
@@ -616,10 +629,27 @@ dialog::backdrop { background: rgb(8 18 32 / .5); }
   dialog { max-width: calc(100vw - 1.2rem); }
   .doc-list { grid-template-columns: minmax(0, 1fr); }
   .doc-head { flex-wrap: wrap; }
-  .toasts { bottom: .8rem; }
+  .toasts { bottom: 4.9rem; } .to-top { bottom: 5rem; }
+  .page > .page-head p.muted { display: none; }
+  /* Dossiers : une carte par ligne au lieu d'un tableau à faire glisser. */
+  .files .views, .db-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -.9rem; padding-inline: .9rem; }
+  .files .views > *, .db-tools > * { flex: none; } .db-tools .search { order: -1; } .search input { width: 200px; } .db-tools .count { display: none; }
+  .scroll:has(> .db) { overflow: visible; background: none; box-shadow: none; border-radius: 0; }
+  .db, .db tbody { display: block; background: none; } .db thead { display: none; }
+  .db tbody { display: grid; gap: .8rem; }
+  /* Seules les cartes visibles sont dessinées. */
+  .db tbody tr { content-visibility: auto; contain-intrinsic-size: auto 270px; display: grid; gap: .1rem; padding: .7rem 1rem; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+  .db tbody tr > * { border: 0; padding: 0; white-space: normal; }
+  .db tbody tr > th:first-child { position: static; padding-bottom: .3rem; background: none; } .db th .link { display: block; width: 100%; padding: .3rem 0; font-size: 1.08rem; font-weight: 600; text-decoration: none; }
+  .db td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .8rem; align-items: center; min-height: 2.1rem; }
+  .db td::before { content: attr(data-label); font-size: .9rem; color: var(--ink2); }
+  .db td.blank { display: none; }
+  .db td > * { min-width: 0; justify-self: start; }
+  .board { grid-auto-columns: 82%; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -.9rem; padding-inline: .9rem; scroll-padding-inline: .9rem; } .board section { scroll-snap-align: start; }
   .reading, .item { grid-template-columns: minmax(0, 1fr); } .reading dl { flex-wrap: wrap; justify-content: space-between; } .reading dl > div { min-width: 0; }
   .axes li { grid-template-columns: minmax(0, 1fr) auto; } .axes li > :nth-child(2):not(.off-axis) { grid-column: 1 / -1; grid-row: 2; } .axes .off-axis { grid-column: 1 / -1; }
   .item .num, .scenario .num { white-space: normal; }
+  .backups li { grid-template-columns: minmax(0, 1fr) auto; padding-block: .6rem; } .backups li > button { grid-column: 2; grid-row: 1 / span 3; } .backups li > span { grid-column: 1; }
   .month-nav { flex-wrap: wrap; } .month-nav h2 { flex: 1; min-width: 7em; }
 }
 

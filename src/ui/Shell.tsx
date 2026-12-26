@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import type { Draft } from '../app/questions.ts';
 import type { UiKey } from '../app/strings.ts';
 import { PAGES, TABS, type Page, type Tab } from './places.ts';
 import { Icon, type IconName } from './icons.tsx';
-import { useText, type Prefs } from './parts.tsx';
+import { Menu, useText, type Prefs } from './parts.tsx';
 
 export function Sidebar({ page, openId, recent, prefs, onPrefs, onPage, onOpen, onCreate, onFind, waiting, open }: {
   /** Menu déplié sur un petit écran. */
@@ -47,14 +47,12 @@ export function Sidebar({ page, openId, recent, prefs, onPrefs, onPage, onOpen, 
 export interface Crumb { label: string; run?: () => void }
 
 /** Barre fixe de chaque écran : retour, avancer, emplacement et suggestion. */
-export function TopBar({ onBack, onForward, crumbs, onSuggest, onHelp, onMenu, menuOpen }: {
-  onMenu: () => void; menuOpen: boolean;
+export function TopBar({ onBack, onForward, crumbs, onSuggest, onHelp }: {
   onBack: (() => void) | null; onForward: (() => void) | null; crumbs: Crumb[]; onSuggest: () => void; onHelp: () => void;
 }): ReactNode {
   const { t } = useText();
   return (
     <div className="topbar">
-      <button type="button" className="plain square burger" aria-label={t('openMenu')} aria-controls="menu" aria-expanded={menuOpen} onClick={onMenu}><Icon name="menu" /></button>
       <button type="button" className="plain square flip" aria-label={t('goBack')} title={`${t('goBack')} (Alt+←)`} disabled={!onBack} onClick={() => onBack?.()}><Icon name="prev" /></button>
       <button type="button" className="plain square flip" aria-label={t('goForward')} title={`${t('goForward')} (Alt+→)`} data-wide disabled={!onForward} onClick={() => onForward?.()}><Icon name="next" /></button>
       <nav aria-label={t('location')}>
@@ -65,6 +63,31 @@ export function TopBar({ onBack, onForward, crumbs, onSuggest, onHelp, onMenu, m
       <button type="button" className="plain" aria-label={t('suggest')} onClick={onSuggest}><Icon name="feedback" /><span className="wide">{t('suggest')}</span></button>
       <button type="button" className="plain square" data-wide aria-label={t('shortcuts')} title={`${t('shortcuts')} (F1)`} onClick={onHelp}><Icon name="keyboard" /></button>
     </div>
+  );
+}
+
+/** Barre du bas d'un petit écran, à portée du pouce. Masquée sur ordinateur. */
+export function BottomBar({ page, inCase, waiting, menuOpen, onPage, onMenu, onStart, onCreate }: {
+  page: Page; inCase: boolean; waiting: number; menuOpen: boolean; onPage: (p: Page) => void; onMenu: () => void; onStart: (stage: 'before' | 'after') => void; onCreate: () => void;
+}): ReactNode {
+  const { t } = useText();
+  const place = (id: Page, key: UiKey, icon: IconName): ReactNode => (
+    <button type="button" className="plain" aria-current={!menuOpen && (id === 'files' ? inCase || page === id : !inCase && page === id) ? 'page' : undefined} onClick={() => onPage(id)}><Icon name={icon} size={24} />{t(key)}</button>
+  );
+  /** Ferme la feuille avant d'ouvrir le dossier. */
+  const pick = (run: () => void) => (e: MouseEvent<HTMLElement>): void => { e.currentTarget.closest<HTMLElement>('[popover]')?.hidePopover(); run(); };
+  return (
+    <nav className="bottom" aria-label={t('quickBar')}>
+      {place('home', 'homeShort', 'home')}
+      {place('files', 'files', 'files')}
+      <Menu className="primary fab" name={t('newFile')} label={<Icon name="plus" size={26} />}>
+        <button type="button" className="plain choice" onClick={pick(() => onStart('before'))}><Icon name="path" size={24} /><span><strong>{t('startPath')}</strong><span className="muted small">{t('startPathNote')}</span></span></button>
+        <button type="button" className="plain choice" onClick={pick(() => onStart('after'))}><Icon name="audit" size={24} /><span><strong>{t('startAudit')}</strong><span className="muted small">{t('startAuditNote')}</span></span></button>
+        <button type="button" className="plain choice" onClick={pick(onCreate)}><Icon name="files" size={24} /><span><strong>{t('newBlank')}</strong></span></button>
+      </Menu>
+      {place('calendar', 'calendar', 'calendar')}
+      <button type="button" className="plain burger" aria-controls="menu" aria-expanded={menuOpen} onClick={onMenu}><Icon name="menu" size={24} />{t('openMenu')}{waiting > 0 && <span className="dot" />}</button>
+    </nav>
   );
 }
 

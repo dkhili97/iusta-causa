@@ -2,6 +2,7 @@ package tn.iustacausa.mobile;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
@@ -10,12 +11,14 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.provider.OpenableColumns;
 import android.util.AtomicFile;
 import android.util.Base64;
 import android.view.Gravity;
+import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
@@ -59,6 +62,8 @@ public final class MainActivity extends Activity {
   private FrameLayout root;
   private WebView web, printer;
   private String waiting;
+  /** Vrai dès que la page a affiché son premier écran complet. */
+  private volatile boolean shown;
   private final Set<String> links = new HashSet<>();
 
   @Override protected void onCreate(Bundle state) {
@@ -73,7 +78,11 @@ public final class MainActivity extends Activity {
         return WindowInsets.CONSUMED;
       });
     }
+    // Les fichiers déjà partagés ne restent pas dans le cache.
+    File[] sent = SharedFiles.folder(this).listFiles();
+    if (state == null && sent != null) for (File f : sent) f.delete();
     if (webViewVersion() < OLDEST_WEBVIEW) { outdated(); return; }
+    keepSplash();
     try {
       JSONObject sources = new JSONObject(asset("sources.json"));
       for (Iterator<String> i = sources.keys(); i.hasNext();) links.add(Uri.parse(sources.getJSONObject(i.next()).getString("url")).toString());
@@ -82,6 +91,19 @@ public final class MainActivity extends Activity {
       throw new IllegalStateException(e);
     }
     open();
+  }
+
+  /** Garde l'écran de démarrage jusqu'au premier affichage, quatre secondes au plus. */
+  private void keepSplash() {
+    long start = SystemClock.uptimeMillis();
+    root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+      @Override public boolean onPreDraw() {
+        if (!shown && SystemClock.uptimeMillis() - start < 4000) return false;
+        root.getViewTreeObserver().removeOnPreDrawListener(this);
+        return true;
+      }
+    });
+    root.postDelayed(root::invalidate, 4050);
   }
 
   private int webViewVersion() {
@@ -175,16 +197,32 @@ public final class MainActivity extends Activity {
       }
     }
 
+    @JavascriptInterface public void ready() {
+      runOnUiThread(() -> { shown = true; root.invalidate(); });
+    }
+
     @JavascriptInterface public String list(String prefix) {
-      JSONArray out = new JSONArray();
+      return new JSONArray(names(prefix)).toString();
+    }
+
+    @JavascriptInterface public String readAll(String prefix) {
+      try {
+        JSONObject out = new JSONObject();
+        for (String n : names(prefix)) out.put(n, read(n));
+        return out.toString();
+      } catch (JSONException e) {
+        throw new IllegalStateException(e);
+      }
+    }
+
+    private Set<String> names(String prefix) {
       Set<String> seen = new HashSet<>();
       String[] all = folder().list();
-      // AtomicFile garde un `.new` ou un `.bak` après une coupure : le nom utile est celui sans suffixe.
+      // Après une coupure, AtomicFile garde l'original sous `.bak` ; un `.new` seul n'a jamais été validé.
       if (all != null) for (String raw : all) {
-        String n = raw.replaceAll("\\.(bak|new)$", "");
-        if (n.startsWith(prefix) && seen.add(n) && read(n) != null) out.put(n);
+        if (raw.startsWith(prefix) && !raw.endsWith(".new")) seen.add(raw.replaceAll("\\.bak$", ""));
       }
-      return out.toString();
+      return seen;
     }
 
     @JavascriptInterface public String read(String name) {
@@ -229,6 +267,25 @@ public final class MainActivity extends Activity {
 
     @JavascriptInterface public void pick(String call) {
       runOnUiThread(() -> launch(call, PICK, new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")));
+    }
+
+    /** Ouvre le choix d'application d'Android. L'application choisie ne peut lire que ce fichier. */
+    @JavascriptInterface public void share(String call, String name, String mime, String base64) {
+      byte[] data = Base64.decode(base64, Base64.DEFAULT);
+      runOnUiThread(() -> {
+        File f = new File(SharedFiles.folder(MainActivity.this), name.replaceAll("[/\\\\]", " "));
+        try (FileOutputStream out = new FileOutputStream(f)) {
+          out.write(data);
+        } catch (IOException e) {
+          reply(call, "!");
+          return;
+        }
+        Uri uri = SharedFiles.uri(MainActivity.this, f);
+        Intent send = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        send.setClipData(ClipData.newRawUri(name, uri));
+        startActivity(Intent.createChooser(send, null));
+        reply(call, null);
+      });
     }
 
     @JavascriptInterface public void print(String call, String name, String html) {

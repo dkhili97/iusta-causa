@@ -33,7 +33,8 @@ export interface Desk {
   settings(): Promise<Record<string, string>>;
   setSetting(key: string, value: string): Promise<void>;
   /** Demande où enregistrer, puis écrit le fichier. Renvoie son nom, ou `null` si l'utilisateur annule. */
-  exportDoc(doc: Doc, format: 'docx' | 'pdf'): Promise<string | null>;
+  /** `share` : téléphone seulement, ouvre le choix d'application d'Android. */
+  exportDoc(doc: Doc, format: 'docx' | 'pdf' | 'share'): Promise<string | null>;
   /** Modifications d'un dossier, la plus récente d'abord. */
   history(id: string): Promise<Entry[]>;
   backup: {

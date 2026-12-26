@@ -198,7 +198,7 @@ function Table({ rows, view, columns, onOpen, onCell, onView }: BodyProps & { on
             <tr key={r.draft.id} style={{ viewTransitionName: `case-${r.draft.id}` }}>
               {shown.map((c) => (c.id === 'title'
                 ? <th key={c.id} scope="row"><button type="button" className="link" onClick={() => onOpen(r.draft.id)}>{r.draft.title || t('untitled')}</button></th>
-                : <td key={c.id}>{c.computed ? <CellView cell={r.cells[c.id]} column={c} /> : <PropertyInput column={c} cell={r.cells[c.id]} label={`${nameText(c.name, lang)}, ${r.draft.title || t('untitled')}`} onChange={(x) => onCell(r, c, x)} />}</td>))}
+                : <td key={c.id} data-label={nameText(c.name, lang)} className={r.cells[c.id] === undefined ? 'blank' : undefined}>{c.computed ? <CellView cell={r.cells[c.id]} column={c} /> : <PropertyInput column={c} cell={r.cells[c.id]} label={`${nameText(c.name, lang)}, ${r.draft.title || t('untitled')}`} onChange={(x) => onCell(r, c, x)} />}</td>))}
             </tr>
           ))}
         </tbody>

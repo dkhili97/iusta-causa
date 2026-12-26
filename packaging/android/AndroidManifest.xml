@@ -12,5 +12,6 @@
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity>
+    <provider android:name="tn.iustacausa.mobile.SharedFiles" android:authorities="tn.iustacausa.mobile.partage" android:exported="false" android:grantUriPermissions="true" />
   </application>
 </manifest>

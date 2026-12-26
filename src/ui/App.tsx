@@ -19,7 +19,7 @@ import { LibraryPage } from './LibraryPage.tsx';
 import { withMotion } from './motion.ts';
 import { PrefsContext, type Prefs } from './parts.tsx';
 import { areaOf, PAGES, TABS, type Page, type Place, type Tab } from './places.ts';
-import { Finder, Shortcuts, Sidebar, Toast, TopBar, ToTop, type Crumb, type ToastData } from './Shell.tsx';
+import { BottomBar, Finder, Shortcuts, Sidebar, Toast, TopBar, ToTop, type Crumb, type ToastData } from './Shell.tsx';
 import { SettingsPage } from './SettingsPage.tsx';
 import { UndoContext, type Undo } from './undo.ts';
 
@@ -108,12 +108,16 @@ export function App(): ReactNode {
         setWorkspace(parseWorkspace(w));
         const good = list.filter(isDraft);
         setDrafts(good);
+        // L'écran de démarrage d'Android reste jusqu'au premier affichage complet.
+        // Pas de requestAnimationFrame : rien n'est dessiné tant que cet écran est là.
+        window.setTimeout(() => window.phone?.ready(), 30);
         if (good.length < list.length) {
           const n = list.length - good.length;
           say(`${UI.unreadable[s['lang'] === 'fr' ? 'fr' : 'ar']} (${n})`);
           void window.desk.feedback.crash({ name: 'UnreadableDraft', message: 'saved draft rejected by isDraft', stack: '', area: 'files' }).then(setNotes, () => undefined);
         }
       } catch {
+        window.phone?.ready();
         setLoadFailed(true);
       }
     })();
@@ -353,7 +357,7 @@ export function App(): ReactNode {
         {menuOpen && <div className="veil" onClick={() => setMenuOpen(false)} />}
         <Sidebar open={menuOpen} page={page} openId={open?.id ?? null} recent={recent} waiting={waiting} prefs={prefs} onPrefs={set} onPage={goTo} onOpen={openCase} onCreate={create} onFind={() => setFinding(true)} />
         <div className="content">
-          <TopBar menuOpen={menuOpen} onMenu={() => setMenuOpen((x) => !x)} onBack={nav.past.length > 0 ? goBack : null} onForward={nav.future.length > 0 ? goForward : null} crumbs={crumbs} onSuggest={() => setSuggesting(true)} onHelp={() => setHelping(true)} />
+          <TopBar onBack={nav.past.length > 0 ? goBack : null} onForward={nav.future.length > 0 ? goForward : null} crumbs={crumbs} onSuggest={() => setSuggesting(true)} onHelp={() => setHelping(true)} />
           {loadFailed && <p className="notice bad" role="alert">{UI.loadError[prefs.lang]}</p>}
           {saveState === 'error' && (
             <p className="notice bad" role="alert">{UI.saveError[prefs.lang]} <button type="button" onClick={() => void flush()}>{UI.retry[prefs.lang]}</button></p>
@@ -383,6 +387,7 @@ export function App(): ReactNode {
           </Boundary>
           <ToTop />
         </div>
+        <BottomBar page={page} inCase={open !== undefined} waiting={waiting} menuOpen={menuOpen} onPage={goTo} onMenu={() => setMenuOpen((x) => !x)} onStart={startPath} onCreate={create} />
       </div>
       <Finder open={finding} onClose={() => setFinding(false)} drafts={all} onPage={goTo} onOpen={openCase} onCreate={create} onSuggest={() => setSuggesting(true)} onTab={open ? onPlace : null} />
       <SuggestDialog open={suggesting} area={area} onClose={() => setSuggesting(false)} onSend={sendIdea} />
