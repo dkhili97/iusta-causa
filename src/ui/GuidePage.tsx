@@ -8,6 +8,7 @@ const MODULES: { icon: IconName; title: UiKey; what: UiKey; use: UiKey; page?: P
   { icon: 'home', title: 'home', what: 'hintHome', use: 'useHome', page: 'home' },
   { icon: 'files', title: 'files', what: 'hintFiles', use: 'useFiles', page: 'files' },
   { icon: 'overview', title: 'tabOverview', what: 'hintOverview', use: 'useOverview' },
+  { icon: 'path', title: 'tabPath', what: 'hintPath', use: 'usePath' },
   { icon: 'questions', title: 'tabQuestions', what: 'hintQuestions', use: 'useQuestions' },
   { icon: 'procedure', title: 'tabProcedure', what: 'hintProcedure', use: 'useProcedure' },
   { icon: 'estimate', title: 'tabEstimate', what: 'hintEstimate', use: 'useEstimate' },

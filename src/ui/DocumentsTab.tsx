@@ -3,7 +3,7 @@ import type { Block, Doc } from '../app/document.ts';
 import type { Lang } from '../app/format.ts';
 import { normalizeNumber, type Draft, type SavedDoc } from '../app/questions.ts';
 import { caseReport } from '../app/report.ts';
-import { GROUPS, IDENTITY, mentionsOf, render, startValues, TEMPLATES, type Template, type TemplateField } from '../app/templates.ts';
+import { GROUPS, IDENTITY, mentionsOf, newDoc, render, TEMPLATES, type Template, type TemplateField } from '../app/templates.ts';
 import { resolveRule } from '../engine/rules.ts';
 import { articles, book, localToday } from './data.ts';
 import { Icon } from './icons.tsx';
@@ -14,7 +14,7 @@ type Format = 'docx' | 'pdf';
 type Message = { ok: boolean; name?: string } | null;
 
 /** Enregistre un document ; `null` si l'utilisateur annule. */
-function useExport(): { message: Message; busy: boolean; run: (doc: Doc, format: Format) => Promise<boolean> } {
+export function useExport(): { message: Message; busy: boolean; run: (doc: Doc, format: Format) => Promise<boolean> } {
   const [message, setMessage] = useState<Message>(null);
   const [busy, setBusy] = useState(false);
   const run = async (doc: Doc, format: Format): Promise<boolean> => {
@@ -33,7 +33,7 @@ function useExport(): { message: Message; busy: boolean; run: (doc: Doc, format:
   };
   return { message, busy, run };
 }
-function Result({ message }: { message: Message }): ReactNode {
+export function Result({ message }: { message: Message }): ReactNode {
   const { t, colon } = useText();
   if (!message) return null;
   return <p role="status" className={message.ok ? 'ok' : 'bad'}>{message.ok ? <>{t('docDone')}{colon}<bdi>{message.name}</bdi></> : t('docFailed')}</p>;
@@ -160,7 +160,7 @@ export function DocumentsTab({ draft, today, openId, onOpen, onChange }: { draft
 
   const create = (x: Template): void => {
     const id = crypto.randomUUID();
-    onChange({ ...draft, documents: [...docs, { id, template: x.id, lang, values: startValues(x, draft, lang), createdAt: today }] });
+    onChange({ ...draft, documents: [...docs, newDoc(id, x, draft, lang, today)] });
     onOpen(id);
   };
   const report = (format: Format): void => void run(caseReport(draft, reportLang, localToday(), book), format);

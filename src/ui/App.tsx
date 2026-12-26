@@ -213,6 +213,12 @@ export function App(): ReactNode {
     update(d);
     openCase(d.id);
   }, [update, openCase]);
+  /** Parcours guidé (`before`) ou audit (`after`) : le dossier s'ouvre directement sur l'étape. */
+  const startPath = useCallback((stage: 'before' | 'after') => {
+    const d: Draft = { ...newDraft(crypto.randomUUID(), new Date().toISOString()), answers: { stage }, props: { [STATUS_ID]: 'new' } };
+    update(d);
+    visit({ page: 'files', caseId: d.id, tab: 'path' });
+  }, [update, visit]);
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent): void => {
       if (document.querySelector('dialog[open]')) return;
@@ -331,7 +337,7 @@ export function App(): ReactNode {
           {drafts && (open
             ? <CasePage key={open.id} draft={open} properties={workspace.properties} saveState={saveState} tab={tab} doc={doc} onPlace={onPlace} onChange={update} onRemove={() => void remove(open.id)} />
             : page === 'home'
-              ? <HomePage rows={rows} status={status} today={today} onOpen={openCase} onTask={finishTask} onSamples={addSamples}
+              ? <HomePage rows={rows} status={status} today={today} onOpen={openCase} onTask={finishTask} onSamples={addSamples} onStart={startPath}
                   onStatus={(id) => { goTo('files'); setViewId('v_all'); setQuick(id ? { prop: STATUS_ID, op: 'is', value: id } : { prop: STATUS_ID, op: 'empty', value: '' }); }} />
               : page === 'files'
                 ? <DatabasePage rows={rows} columns={columns} workspace={workspace} today={today} viewId={viewId} quick={quick} search={search} onSearch={setSearch} onViewId={setViewId} onQuick={setQuick}

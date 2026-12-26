@@ -6,6 +6,7 @@ import { courtEvents } from './court.ts';
 import type { Block, Doc } from './document.ts';
 import { factsOf } from './facts.ts';
 import { amount, answerText, showDate, showDates, type Lang } from './format.ts';
+import { buildPath, opinionOf, type Point, type StepState } from './path.ts';
 import { visibleQuestions, type Draft } from './questions.ts';
 import type { CaseLaw } from './library.ts';
 import { UI, type UiKey } from './strings.ts';
@@ -14,6 +15,7 @@ import { relevantScenarios, usedRules } from './summary.ts';
 const caselaw = caselawJson as CaseLaw;
 const CHECK: Record<string, UiKey> = { ok: 'statusOk', breach: 'statusBreach', unknown: 'statusUnknown', open: 'statusOpen' };
 const RULE: Record<string, UiKey> = { official: 'official', 'official-old': 'officialOld', secondary: 'secondary', unverified: 'unverified' };
+const STEP: Record<StepState, UiKey> = { done: 'pathStateDone', breach: 'pathStateBreach', check: 'pathStateCheck', todo: 'pathStateTodo' };
 const PROOF: Record<string, UiKey> = { have: 'proofHave', weak: 'proofWeak', missing: 'proofMissing' };
 
 export function caseReport(d: Draft, lang: Lang, today: string, book: RuleBook): Doc {
@@ -91,4 +93,40 @@ export function caseReport(d: Draft, lang: Lang, today: string, book: RuleBook):
     for (const s of new Set(used.map((r) => book.sources[r.source]))) if (s) blocks.push({ kind: 'note', text: s[lang] }, { kind: 'note', text: s.url });
   }
   return { title: say('تقرير الملف', 'Rapport du dossier'), lang, createdOn: today, draft: false, blocks };
+}
+
+/** Rapport d'audit : l'avis, ses motifs et leurs fondements, sans les données étrangères au contrôle. */
+export function auditReport(d: Draft, lang: Lang, today: string, book: RuleBook): Doc {
+  const t = (k: UiKey): string => UI[k][lang];
+  const v = (x: Text2): string => showDates(x[lang]);
+  const colon = lang === 'ar' ? ': ' : '\u00a0: ';
+  const path = buildPath(d, today, book), o = opinionOf(d, path, today, book), { risk } = factsOf(d, today, book);
+  const audit = path.mode === 'audit';
+  const blocks: Block[] = [
+    { kind: 'title', text: `${t('opinionReport')}${colon}${d.title || t('untitled')}` },
+    { kind: 'note', text: t('opinionLimit') },
+    { kind: 'p', text: `${t('agreement')}${colon}${book.packs.get(d.agreement)?.name[lang] ?? d.agreement}` },
+    { kind: 'heading', text: `${t('opinionTitle')}${colon}${v(o.title)}` }, { kind: 'p', text: v(o.summary) },
+  ];
+  const points = (key: UiKey, list: Point[], fix: boolean): void => {
+    if (list.length === 0) return;
+    blocks.push({ kind: 'heading', text: t(key) }, {
+      kind: 'table', head: [t('checkName'), t('checkState'), t('checkDetail'), t('basis')],
+      rows: list.map((p) => [v(p.title), t(CHECK[p.status] as UiKey), fix ? `${v(p.detail)} ${v(p.fix)}` : v(p.detail), p.law ? `${v(p.law.article)} (${t(RULE[p.law.status] as UiKey)})` : '']),
+    });
+  };
+  if (o.effects.length > 0 || (audit && risk)) {
+    blocks.push({ kind: 'heading', text: t('opinionEffects') });
+    if (o.effects.length > 0) blocks.push({ kind: 'list', items: o.effects.map((l) => `${v(l.article)}${colon}${v(l.text)}`) });
+    if (audit && risk) blocks.push({ kind: 'p', text: `${t('opinionMoney')}${colon}${amount(risk.min)} - ${amount(risk.max)} ${t('dinar')}` });
+  }
+  points('opinionBreaches', o.breaches, !audit);
+  points('opinionDoubts', o.doubts, !audit);
+  if (o.unproven.length > 0) blocks.push({ kind: 'heading', text: t('opinionUnproven') }, { kind: 'list', items: o.unproven.map(v) });
+  points('opinionOk', o.respected, false);
+  blocks.push({ kind: 'heading', text: t('pathSteps') }, { kind: 'table', head: [t('planStep'), t('checkState')], rows: path.steps.map((s) => [v(s.title), t(STEP[s.state])]) });
+  if (o.unofficial > 0) blocks.push({ kind: 'note', text: `${o.unofficial} ${t('opinionUnofficial')}.` });
+  const laws = new Map([...path.steps.flatMap((s) => s.law), ...o.effects].map((l) => [l.id, l]));
+  blocks.push({ kind: 'heading', text: t('pathLaw') }, { kind: 'table', head: [t('basis'), t('detail'), t('source')], rows: [...laws.values()].map((l) => [`${v(l.article)} (${t(RULE[l.status] as UiKey)})`, v(l.text), book.sources[l.source]?.[lang] ?? l.source]) });
+  return { title: t('opinionReport'), lang, createdOn: today, draft: false, blocks };
 }

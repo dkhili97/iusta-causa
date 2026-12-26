@@ -75,9 +75,9 @@ function Exposure({ rows, onOpen }: { rows: Row[]; onOpen: (id: string) => void 
   );
 }
 
-export function HomePage({ rows, status, today, onOpen, onTask, onStatus, onSamples }: {
+export function HomePage({ rows, status, today, onOpen, onTask, onStatus, onSamples, onStart }: {
   rows: Row[]; status: Property | undefined; today: string; onOpen: (id: string) => void;
-  onTask: (d: Draft, taskId: string) => void; onStatus: (id: string | null) => void; onSamples: () => void;
+  onTask: (d: Draft, taskId: string) => void; onStatus: (id: string | null) => void; onSamples: () => void; onStart: (stage: 'before' | 'after') => void;
 }): ReactNode {
   const { t, lang } = useText();
   const open = rows.filter((r) => !isClosed(r.draft));
@@ -95,6 +95,10 @@ export function HomePage({ rows, status, today, onOpen, onTask, onStatus, onSamp
           <p className="muted">{t('hintHome')}</p>
         </div>
         {rows.length > 0 && <p className="headline"><strong className="num">{open.length}</strong> {t('openFiles')} <strong className={`num ${soon > 0 ? 'warn' : ''}`}>{soon}</strong> {t('dueWeek')}</p>}
+      </div>
+      <div className="starts">
+        <button type="button" onClick={() => onStart('before')}><span className="step-icon"><Icon name="path" size={24} /></span><span><strong>{t('startPath')}</strong><span className="muted">{t('startPathNote')}</span></span></button>
+        <button type="button" onClick={() => onStart('after')}><span className="step-icon"><Icon name="audit" size={24} /></span><span><strong>{t('startAudit')}</strong><span className="muted">{t('startAuditNote')}</span></span></button>
       </div>
       <p className="notice">{t('localOnly')}</p>
       {rows.length === 0 ? (

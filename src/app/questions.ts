@@ -38,6 +38,10 @@ export interface SavedDoc {
   exports?: { on: string; format: 'docx' | 'pdf'; draft: boolean }[];
 }
 
+export type SanctionKind = 'verbal' | 'warning' | 'blame' | 'short' | 'long' | 'demotion';
+/** Sanction déjà prononcée contre le salarié, pour la faute du dossier ou pour une faute antérieure. */
+export interface Sanction { id: string; kind: SanctionKind; factDate?: string; date: string; facts?: string }
+
 export interface Draft {
   id: string;
   title: string;
@@ -55,6 +59,7 @@ export interface Draft {
   settlement?: { offer?: string; costs?: string };
   hearings?: Hearing[];
   rulings?: Ruling[];
+  sanctions?: Sanction[];
   /** Noms et adresses repris dans les documents. */
   identity?: Record<string, string>;
   documents?: SavedDoc[];
@@ -138,6 +143,10 @@ export const QUESTIONS: Question[] = [
   { id: 'protectedRep', section: 'worker', kind: 'tri', term: 'representative',
     label: t('هل هو ممثل للعمال أو نقابي؟', 'Est-il représentant du personnel ou syndical ?'),
     why: t('طرده يستوجب رأيا مسبقا من المدير العام لتفقدية الشغل والمصالحة.', "Son licenciement exige l'avis préalable du directeur général de l'inspection du travail.") },
+  { id: 'absence', section: 'worker', kind: 'choice',
+    label: t('هل هو في مرض أو حمل أو ولادة؟', 'Est-il en maladie, ou en congé lié à une grossesse ou une naissance ?'),
+    why: t('المرض يوقف العقد ولا ينهيه، والولادة لا تكون سببا للطرد (الفصل 20 م.ش.).', "La maladie suspend le contrat et la maternité ne peut motiver la rupture (art. 20 C. trav.)."),
+    options: [{ value: 'none', label: t('لا', 'Non') }, { value: 'sickness', label: t('مرض', 'Maladie') }, { value: 'maternity', label: t('حمل أو ولادة', 'Grossesse ou naissance') }] },
 
   { id: 'contractType', section: 'contract', kind: 'choice', required: true,
     label: t('ما نوع العقد؟', 'Quel est le type de contrat ?'),
@@ -175,12 +184,30 @@ export const QUESTIONS: Question[] = [
   { id: 'factDate', section: 'event', kind: 'date', when: disciplinary,
     label: t('تاريخ الخطأ أو الغياب', "Date de la faute ou de l'absence"),
     why: t('في القطاع الفلاحي يسقط التتبع بعد شهرين.', "En agriculture, l'action disciplinaire se prescrit par deux mois.") },
+  { id: 'faultKind', section: 'event', kind: 'choice', when: (a) => a['motive'] === 'fault',
+    label: t('ما نوع الخطأ؟', 'De quel type de faute s’agit-il ?'),
+    why: t('هذه أمثلة الفصل 14 رابعا م.ش. القائمة غير حصرية، والفداحة تُقدّر حسب الظروف.', "Exemples de l'article 14 quater C. trav. : la liste n'est pas limitative et la gravité dépend des circonstances."),
+    options: [
+      { value: 'damage', label: t('عرقلة أو إضرار متعمد', 'Entrave ou dommage volontaire') }, { value: 'output', label: t('تخفيض متعمد في الإنتاج', 'Baisse volontaire de rendement') },
+      { value: 'safety', label: t('خرق قواعد الصحة والسلامة', 'Manquement à l’hygiène ou la sécurité') }, { value: 'orders', label: t('رفض أوامر دون مبرر', "Refus injustifié d'ordres") },
+      { value: 'benefits', label: t('منافع غير شرعية', 'Avantages illicites') }, { value: 'theft', label: t('سرقة أو استعمال ما اؤتمن عليه', 'Vol ou usage de biens confiés') },
+      { value: 'alcohol', label: t('سكر أثناء العمل', 'Ivresse au travail') }, { value: 'absent', label: t('غياب دون ترخيص', 'Absence non autorisée') },
+      { value: 'violence', label: t('عنف أو تهديد', 'Violences ou menaces') }, { value: 'secret', label: t('إفشاء سر مهني', 'Divulgation d’un secret') },
+      { value: 'danger', label: t('رفض المساعدة عند الخطر', 'Refus d’aide en cas de péril') }, { value: 'other', label: t('خطأ آخر', 'Autre faute') },
+    ] },
   { id: 'causeProven', section: 'event', kind: 'tri', term: 'realCause',
     label: t('هل لديك أدلة تثبت السبب؟', 'Disposez-vous de preuves du motif ?'),
     why: t('وثيقة أو شهادة أو معاينة. القاضي يقدّر من أدلة الطرفين.', 'Écrit, témoignage ou constat : le juge apprécie les preuves des deux parties.') },
   { id: 'graveFault', section: 'event', kind: 'tri', term: 'graveFault', when: (a) => disciplinary(a) || a['motive'] === 'other',
     label: t('هل الخطأ فادح؟', 'La faute est-elle grave ?'),
     why: t('الخطأ الفادح يُسقط الإعلام المسبق والمكافأة.', 'La faute grave exclut préavis et gratification.') },
+  { id: 'response', section: 'event', kind: 'choice', when: (a) => a['motive'] === 'fault' && !after(a),
+    label: t('ما الرد الذي تراه مناسبا؟', 'Quelle suite envisagez-vous ?'),
+    why: t('الدرجة الأولى دون مجلس تأديب. الدرجة الثانية، ومنها الطرد، لا تُتخذ إلا بعد رأيه.', "Le 1er degré se passe du conseil de discipline ; le 2e degré, dont le licenciement, exige son avis."),
+    options: [
+      { value: 'none', label: t('حفظ الملف', 'Classer sans suite') }, { value: 'first', label: t('عقوبة درجة أولى', 'Sanction du 1er degré') },
+      { value: 'second', label: t('عقوبة درجة ثانية دون طرد', 'Sanction du 2e degré, sans licenciement') }, { value: 'dismissal', label: t('الطرد', 'Licenciement') },
+    ] },
   { id: 'lawsuitFiled', section: 'event', kind: 'tri', when: after,
     label: t('هل رُفعت قضية؟', 'Une action a-t-elle été introduite ?'),
     why: t('للتثبت من احترام أجل السنة.', "Pour vérifier le délai d'un an.") },
@@ -271,6 +298,9 @@ export const QUESTIONS: Question[] = [
     when: (a) => after(a) && indefinite(a) && (a['graveFault'] !== true || a['motive'] === 'economic') && a['noticeGiven'] === true,
     label: t('هل كانت الرسالة مضمونة الوصول؟', 'Était-elle recommandée ?'),
     why: t('الشكل مطلوب بالفصل 14 مكرر.', "Forme exigée par l'article 14 bis.") },
+  { id: 'certificateGiven', section: 'procedure', kind: 'tri', when: after,
+    label: t('هل سُلمت شهادة العمل؟', 'Le certificat de travail a-t-il été remis ?'),
+    why: t('للعامل أن يطالب بها عند انتهاء شغله (الفصل 27 م.ش.).', "Le salarié peut l'exiger à la fin du contrat (art. 27 C. trav.).") },
 ];
 
 /** Un « when » peut dépendre d'une question elle-même masquée : on résout dans l'ordre d'affichage. */
@@ -390,6 +420,7 @@ export function isDraft(x: unknown): x is Draft {
     && isObject(d.answers) && isObject(d.decisions) && isObject(d.options) && typeof d.updatedAt === 'string' && typeof d.createdAt === 'string'
     && (d.props === undefined || isObject(d.props)) && (d.notes === undefined || typeof d.notes === 'string')
     && isTexts(d.evidence) && isTexts(d.settlement) && isTexts(d.identity)
+    && isDated(d.sanctions, (s) => isDate(s.date) && (s.factDate === undefined || isDate(s.factDate)))
     && isDated(d.hearings, (h) => isDate(h.date)) && isDated(d.rulings, (r) => isDate(r.date))
     && isDated(d.documents, (x) => typeof x.template === 'string' && (x.lang === 'ar' || x.lang === 'fr') && isObject(x.values) && isTexts(x.values))
     && (d.tasks === undefined || (Array.isArray(d.tasks) && d.tasks.every((k) => isObject(k) && typeof k.id === 'string' && typeof k.text === 'string' && typeof k.done === 'boolean')));

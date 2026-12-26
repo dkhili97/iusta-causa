@@ -15,6 +15,7 @@ import { DateText, Menu, Rich, Span, useText } from './parts.tsx';
 import { TABS, type Tab } from './places.ts';
 import { HistoryDialog } from './HistoryDialog.tsx';
 import { ProcedureTab } from './ProcedureTab.tsx';
+import { PathTab } from './PathTab.tsx';
 import { QuestionsTab } from './QuestionsTab.tsx';
 import { RulesTab } from './RulesTab.tsx';
 
@@ -145,7 +146,8 @@ export function CasePage({ draft, properties, saveState, tab, doc, onPlace, onCh
       <div className="case-body">
         <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} key={tab}>
           <p className="muted hint">{t((TABS.find((x) => x.id === tab) as (typeof TABS)[number]).hint)}</p>
-          {tab === 'overview' && <OverviewTab draft={draft} facts={facts} properties={properties} onChange={onChange} onTab={show} />}
+          {tab === 'overview' && <OverviewTab draft={draft} facts={facts} today={today} properties={properties} onChange={onChange} onTab={show} />}
+          {tab === 'path' && <PathTab draft={draft} facts={facts} today={today} onChange={onChange} onTab={show} onDoc={(id) => onPlace('documents', id)} />}
           {tab === 'questions' && <QuestionsTab draft={draft} section={section} target={target} onSection={setSection} onReached={() => setTarget(null)} onChange={onChange} onDone={() => show('overview')} />}
           {tab === 'procedure' && (ok ? <ProcedureTab ev={ok} /> : waiting)}
           {tab === 'estimate' && (ok && converted.file ? <EstimateTab ev={ok} file={converted.file} draft={draft} today={today} onChange={onChange} onRules={() => show('rules')} /> : waiting)}

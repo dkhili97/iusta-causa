@@ -101,7 +101,15 @@ function outcome(id: string, f: CaseFile, rule: Rule, asOf: string): Outcome {
         p.summonsSentDate ?? p.summonsReceivedDate ?? p.councilDate,
         addMonths(f.event.factDate, numParam(rule, 'months')), asOf);
     case 'council.body': return councilBody(f, rule);
-    case 'council.held': return tri(p.councilHeld, t('انعقد المجلس.', 'Le conseil a siégé.'), t('لم يُعرض العامل على مجلس التأديب.', "Le salarié n'a pas comparu devant le conseil."));
+    case 'council.held':
+      // L'avis précède la décision : un conseil réuni après coup ne répare rien.
+      if (p.councilHeld && p.councilDate) {
+        const decided = [p.decisionDate, f.event.terminationDate].filter((x) => x !== undefined).sort()[0];
+        if (decided && p.councilDate > decided) {
+          return ['breach', t(`انعقد المجلس في ${p.councilDate} بعد القرار أو الطرد في ${decided}.`, `Conseil réuni le ${p.councilDate}, après la décision ou la rupture du ${decided}.`)];
+        }
+      }
+      return tri(p.councilHeld, t('انعقد المجلس.', 'Le conseil a siégé.'), t('لم يُعرض العامل على مجلس التأديب.', "Le salarié n'a pas comparu devant le conseil."));
     case 'council.convene': return p.suspensionDate ? byDeadline(p.councilConvenedDate, addDays(p.suspensionDate, numParam(rule, 'days')), asOf) : NA;
     case 'council.summons.delay': return summonsDelay(f, rule);
     case 'council.summons.form': return simple(p.summonsRegistered);

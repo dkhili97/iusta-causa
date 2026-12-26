@@ -113,7 +113,8 @@ function decisiveGaps(d: Draft, f: CaseFile): Question[] {
 
 const BREACH = { essential: 60, medium: 15, formal: 5 };
 const DOUBT = { essential: 25, medium: 8, formal: 3 };
-const PROOF_OF: Record<string, string> = { explanations: 'questionnaire', 'council.held': 'minutes', 'council.summons.delay': 'summons', 'council.file': 'fileReceipt', 'decision.reasons': 'decision', 'economic.opinion': 'commission', 'abandonment.call': 'resumeCall' };
+/** Contrôle → pièce qui le prouve. */
+export const PROOF_OF: Record<string, string> = { explanations: 'questionnaire', 'council.held': 'minutes', 'council.summons.delay': 'summons', 'council.file': 'fileReceipt', 'decision.reasons': 'decision', 'economic.opinion': 'commission', 'abandonment.call': 'resumeCall' };
 
 function procedureAxis(d: Draft, checks: CheckResult[]): { low: number; high: number } {
   let low = 95, high = 95;

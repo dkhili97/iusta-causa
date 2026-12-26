@@ -6,7 +6,7 @@ import { newDraft, type Answers, type Draft } from './questions.ts';
 export function sampleDrafts(lang: 'ar' | 'fr', today: string, now: string, id: () => string): Draft[] {
   const pick = (ar: string, fr: string): string => (lang === 'ar' ? ar : fr);
   const wages = (amount: string): Answers['wages'] => [{ label: pick('الأجر الأساسي', 'Salaire de base'), amount }];
-  const common: Answers = { motive: 'fault', activity: 'processing', employees: '120', hasCouncil: true, category: 'worker', protectedRep: false, contractType: 'CDI', inTrial: false };
+  const common: Answers = { motive: 'fault', activity: 'processing', employees: '120', hasCouncil: true, category: 'worker', protectedRep: false, absence: 'none', contractType: 'CDI', inTrial: false };
   const make = (title: string, status: string, priority: string, answers: Answers, tasks: Draft['tasks'] = []): Draft =>
     ({ ...newDraft(id(), now), title, answers, tasks, sample: true, props: { [STATUS_ID]: status, p_priority: priority } });
   return [

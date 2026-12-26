@@ -23,7 +23,7 @@ function Wages({ value, onChange }: { value: WageLine[]; onChange: (v: WageLine[
   );
 }
 
-function Field({ q, value, onChange }: { q: Question; value: Answer | undefined; onChange: (v: Answer | undefined) => void }): ReactNode {
+export function Field({ q, value, onChange }: { q: Question; value: Answer | undefined; onChange: (v: Answer | undefined) => void }): ReactNode {
   const { t, v } = useText();
   const error = answerError(q, value);
   const describe = `why-${q.id}${error ? ` err-${q.id}` : ''}`;

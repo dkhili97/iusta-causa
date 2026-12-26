@@ -3,9 +3,11 @@ import { nameText, ownCell, type Cell, type Property } from '../app/database.ts'
 import type { Facts } from '../app/facts.ts';
 import type { Draft, Task } from '../app/questions.ts';
 import { evidenceFor } from '../app/chances.ts';
+import { buildPath } from '../app/path.ts';
 import { usedRules } from '../app/summary.ts';
 import type { UiKey } from '../app/strings.ts';
 import type { Tab } from './places.ts';
+import { book } from './data.ts';
 import { useUndo } from './undo.ts';
 import { Icon, type IconName } from './icons.tsx';
 import { DateText, Span, useText } from './parts.tsx';
@@ -43,8 +45,8 @@ function Tasks({ caseId, tasks, onChange }: { caseId: string; tasks: Task[]; onC
   );
 }
 
-export function OverviewTab({ draft, facts, properties, onChange, onTab }: {
-  draft: Draft; facts: Facts; properties: Property[]; onChange: (d: Draft) => void; onTab: (t: Tab) => void;
+export function OverviewTab({ draft, facts, today, properties, onChange, onTab }: {
+  draft: Draft; facts: Facts; today: string; properties: Property[]; onChange: (d: Draft) => void; onTab: (t: Tab) => void;
 }): ReactNode {
   const { t, lang, colon } = useText();
   const { ev, risk } = facts;
@@ -59,6 +61,8 @@ export function OverviewTab({ draft, facts, properties, onChange, onTab }: {
     { tab: 'estimate', icon: 'estimate', title: 'stepEstimate', done: false,
       text: risk ? <><Span min={risk.min} max={risk.max} /> {t('dinar')}</> : t('stepLocked') },
   ];
+  const path = buildPath(draft, today, book);
+  steps.unshift({ tab: 'path', icon: 'path', title: 'stepPath', done: path.steps.length > 1 && path.current === null, text: <><bdi dir="ltr" className="num">{path.done}/{path.steps.length}</bdi> {t('pathDone')}</> });
   const proofs = evidenceFor(draft), set = proofs.filter((e) => draft.evidence?.[e.id]).length;
   steps.push({ tab: 'chances', icon: 'chances', title: 'stepChances', done: ev !== null && set === proofs.length,
     text: ev ? <><b className="num"><bdi dir="ltr">{set}/{proofs.length}</bdi></b> {t('proofsSet')}</> : t('stepLocked') });

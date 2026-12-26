@@ -103,7 +103,7 @@ test('تبديل اللغة يحفظ المعطيات ويقلب الاتجاه'
   assert.equal(digits(await risk()), beforeSwitch);
   assert.equal(await page.getByLabel('Titre du dossier').inputValue(), 'ملف تجريبي 1');
   await shot('06-estimate-fr');
-  for (const name of ["Vue d'ensemble", 'Questions', 'Procédure', 'Estimation', 'Chances', 'Documents', 'Contentieux', 'Règles']) {
+  for (const name of ["Vue d'ensemble", 'Parcours', 'Questions', 'Procédure', 'Estimation', 'Chances', 'Documents', 'Contentieux', 'Règles']) {
     await page.getByRole('tab', { name }).click();
     const text = await page.evaluate(() => {
       const c = document.body.cloneNode(true) as HTMLElement;
@@ -202,7 +202,7 @@ test('نافذة ضيقة دون تجاوز أفقي، ودون أخطاء', asy
   await openRow('Dossier 1 bis');
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(900, 700));
   await page.waitForFunction(() => window.innerWidth < 920);
-  for (const name of ["Vue d'ensemble", 'Questions', 'Procédure', 'Estimation', 'Chances', 'Documents', 'Contentieux', 'Règles']) {
+  for (const name of ["Vue d'ensemble", 'Parcours', 'Questions', 'Procédure', 'Estimation', 'Chances', 'Documents', 'Contentieux', 'Règles']) {
     await page.getByRole('tab', { name }).click();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), name);
     assert.deepEqual(await spills(), [], name);
@@ -216,6 +216,44 @@ test('نافذة ضيقة دون تجاوز أفقي، ودون أخطاء', asy
   }
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(1360, 860));
   await page.waitForFunction(() => window.innerWidth > 1300);
+});
+
+test('المسار خطوة بخطوة: مخالفة، ثم وثيقة، ثم رأي', async () => {
+  await menu('Tableau de bord');
+  await page.getByRole('button', { name: /Nouvelle procédure pas à pas/ }).click();
+  await page.getByLabel('Titre du dossier').fill('Parcours 1');
+  const head = (n: string) => page.locator('.step-head').filter({ hasText: n });
+  assert.equal(await page.locator('.path-steps > li').count(), 1);
+  await pick('motive', 'Faute reprochée au salarié');
+  assert.equal(await page.locator('.path-steps > li').count(), 13);
+  await page.getByRole('button', { name: 'Étape suivante' }).click();
+  assert.equal(await head('Établir les faits').getAttribute('aria-expanded'), 'true');
+  await fill('factDate', '2026-12-21');
+  await pick('causeProven', 'Oui');
+  await shot('p1-facts');
+  await head('Demander des explications').click();
+  assert.match(await page.locator('.step-body').innerText(), /Terminez d'abord les étapes précédentes/);
+  await page.locator('.step-body').getByRole('button', { name: 'Questionnaire écrit' }).click();
+  await page.getByRole('tab', { name: 'Documents', selected: true }).waitFor();
+  await page.getByRole('tab', { name: 'Parcours' }).click();
+  assert.equal(await head('Demander des explications').getAttribute('aria-expanded'), 'true');
+  await head('Apprécier la faute').click();
+  await page.locator('.step-body form.fields').getByLabel('Notifiée le').fill('2025-03-01');
+  await page.getByRole('button', { name: 'Ajouter une sanction' }).click();
+  assert.match(await page.locator('.sanctions').innerText(), /S'efface le/);
+  await pick('response', 'Sanction du 1er degré');
+  await shot('p2-qualify');
+  assert.equal(await head('Constituer et saisir le conseil').count(), 0);
+  await head('Notifier et enregistrer la sanction').waitFor();
+  await pick('response', 'Licenciement');
+  await page.locator('.path-head').getByRole('radio', { name: 'Avis' }).check();
+  assert.match(await page.locator('.verdict-card').innerText(), /Avis impossible|Ne licenciez pas/);
+  await shot('p3-opinion');
+  assert.deepEqual(await spills(), []);
+  await page.getByRole('button', { name: 'Autres actions' }).click();
+  await page.locator('.menu').getByRole('button', { name: 'Supprimer le dossier' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Supprimer le dossier' }).click();
+  await page.getByRole('heading', { level: 1, name: 'Dossiers' }).waitFor();
 });
 
 test('الأمثلة الوهمية تملأ لوحة القيادة، وإنجاز مهمة يخرجها منها', async () => {
@@ -446,6 +484,23 @@ test('المكتبة: بحث باللغتين وتصفية حسب النوع و�
   await page.getByRole('button', { name: 'الوضع الداكن' }).click();
   await menu('الرزنامة');
   await shot('29-calendar-dark');
+  await page.getByRole('button', { name: 'الوضع الداكن' }).click();
+});
+
+test('تدقيق طرد: رأي معلل بالعربية وتقرير مصدّر', async () => {
+  await menu('الملفات');
+  await openRow('ملف الوثائق');
+  await page.getByRole('tab', { name: 'المسار والتدقيق' }).click();
+  await shot('p4-audit-steps');
+  await page.locator('.path-head').getByRole('radio', { name: 'الرأي' }).check();
+  await page.locator('.verdict-card h2').waitFor();
+  await shot('p5-audit-opinion');
+  await page.locator('.points').getByRole('button', { name: 'افتح المرحلة' }).first().click();
+  await page.locator('.step-head[aria-expanded="true"]').waitFor();
+  await page.locator('.path-head').getByRole('radio', { name: 'الرأي' }).check();
+  assert.deepEqual(await spills(), []);
+  await page.getByRole('button', { name: 'الوضع الداكن' }).click();
+  await shot('p6-audit-dark');
   await page.getByRole('button', { name: 'الوضع الداكن' }).click();
 });
 

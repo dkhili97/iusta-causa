@@ -2,7 +2,7 @@
 import type { Text2 } from '../engine/types.ts';
 import type { Block, Doc } from './document.ts';
 import { showDate, type Lang } from './format.ts';
-import { UNKNOWN, type Draft } from './questions.ts';
+import { UNKNOWN, type Draft, type SavedDoc } from './questions.ts';
 
 const t = (ar: string, fr: string): Text2 => ({ ar, fr });
 
@@ -172,6 +172,8 @@ export function startValues(tpl: Template, d: Draft, lang: Lang): Record<string,
   }
   return out;
 }
+
+export const newDoc = (id: string, tpl: Template, d: Draft, lang: Lang, today: string): SavedDoc => ({ id, template: tpl.id, lang, values: startValues(tpl, d, lang), createdAt: today });
 
 export interface Mention { field: TemplateField; ok: boolean }
 /** Une mention est présente si le champ est rempli et si son repère figure encore dans le texte. */

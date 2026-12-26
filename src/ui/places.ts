@@ -10,9 +10,10 @@ export const PAGES: { id: Page; key: UiKey; icon: IconName }[] = [
   { id: 'feedback', key: 'feedback', icon: 'feedback' }, { id: 'settings', key: 'copies', icon: 'settings' }, { id: 'guide', key: 'guide', icon: 'guide' },
 ];
 
-export type Tab = 'overview' | 'questions' | 'procedure' | 'estimate' | 'rules' | 'chances' | 'documents' | 'court';
+export type Tab = 'overview' | 'path' | 'questions' | 'procedure' | 'estimate' | 'rules' | 'chances' | 'documents' | 'court';
 export const TABS: { id: Tab; key: UiKey; hint: UiKey; icon: IconName }[] = [
   { id: 'overview', key: 'tabOverview', hint: 'hintOverview', icon: 'overview' },
+  { id: 'path', key: 'tabPath', hint: 'hintPath', icon: 'path' },
   { id: 'questions', key: 'tabQuestions', hint: 'hintQuestions', icon: 'questions' },
   { id: 'procedure', key: 'tabProcedure', hint: 'hintProcedure', icon: 'procedure' },
   { id: 'rules', key: 'tabRules', hint: 'hintRules', icon: 'rules' },
