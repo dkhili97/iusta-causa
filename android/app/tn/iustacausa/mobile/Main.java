@@ -90,8 +90,9 @@ public final class Main extends Activity {
     } else {
       l = i.getSystemWindowInsetLeft(); t = i.getSystemWindowInsetTop(); r = i.getSystemWindowInsetRight();
       int all = i.getSystemWindowInsetBottom();
-      b = Math.min(all, i.getStableInsetBottom());
-      keys = all > b ? all : 0;
+      // Avant Android 11, la barre du système et le clavier arrivent dans la même mesure ; seul le clavier est haut.
+      keys = all > 120 * getResources().getDisplayMetrics().density ? all : 0;
+      b = keys > 0 ? 0 : all;
     }
     root.setPadding(l, t, r, Math.max(b, keys));
     // Pendant la saisie, le champ a besoin de la place de la barre du bas.

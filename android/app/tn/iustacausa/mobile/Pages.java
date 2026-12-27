@@ -397,7 +397,7 @@ final class Pages {
   }
   private void reload() { app.io.execute(() -> { List<Store.Backup> l = app.store.backups(); app.main.post(() -> { backups = l; if (app.screen != null && app.screen.place().page.equals("settings")) app.screen.refresh(); }); }); }
   private void ask(String label, int cases, String text) {
-    ui.confirm(ui.t("backupRestore") + ui.colon() + label, ui.t("caseCount") + ui.colon() + cases + "\n" + ui.t("backupConfirm"), ui.t("backupRestore"), () -> work(() -> { app.store.restore(text); backups = app.store.backups(); }, () -> {
+    ui.confirm(ui.t("backupRestore") + ui.colon() + label, ui.t("caseCount") + ui.colon() + cases + "\n" + ui.t("backupConfirm"), ui.t("backupRestore"), "history", () -> work(() -> { app.store.restore(text); backups = app.store.backups(); }, () -> {
       // Relit tout : aucune donnée d'avant ne doit rester à l'écran.
       app.stack.clear();
       app.stack.add(App.Place.page("home"));

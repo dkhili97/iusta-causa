@@ -19,7 +19,7 @@ const shot = (name: string): void => {
 interface Node { text: string; id: string; pkg: string; on: boolean; box: [number, number, number, number] }
 const ENTITY: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 /** Texte sans les marques de sens de lecture. */
-const plain = (s: string): string => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&(\w+);/g, (_, n) => ENTITY[n as string] ?? '').replace(/[\u2066-\u2069]/g, '');
+const plain = (s: string): string => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&(\w+);/g, (_, n) => ENTITY[n as string] ?? '').replace(/[\u2066-\u2069]/g, '').replace(/[\u00a0\u202f]/g, ' ');
 function screen(): Node[] {
   sh('uiautomator dump /sdcard/ecran.xml');
   return [...sh('cat /sdcard/ecran.xml').matchAll(/<node [^>]*>/g)].map(([n]) => {

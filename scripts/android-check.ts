@@ -57,7 +57,7 @@ const screen = (lang: string, theme: string, mode: string, props: string[], ...m
 const only = process.argv.includes('--shots');
 const jobs: (() => Promise<void>)[] = [
   () => screen('ar', 'light', 'shots', []), () => screen('fr', 'dark', 'shots', []),
-  () => screen('fr', 'light', 'shots', ['-Dwidth=945', '-Dheight=1680', '-Dfont=1.3']), () => screen('ar', 'dark', 'shots', ['-Dwidth=945', '-Dheight=1680']),
+  () => screen('ar', 'light', 'shots', ['-Dsdk=26']), () => screen('fr', 'light', 'shots', ['-Dwidth=945', '-Dheight=1680', '-Dfont=1.3']), () => screen('ar', 'dark', 'shots', ['-Dwidth=945', '-Dheight=1680']),
 ];
 if (!only) {
   jobs.unshift(() => start('mêmes réponses que Windows', 'java', java([at('core')], 'Parity', at('parity', 'data.json'), cases)), () => start('stockage', 'java', java([at('core'), at('screens')], 'StoreTest', cases)),

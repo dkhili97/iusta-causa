@@ -6,6 +6,7 @@ import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Animatable;
 import android.graphics.drawable.ColorDrawable;
@@ -208,7 +209,12 @@ final class Ui {
     if (stroke != 0) g.setStroke(Math.max(1, px(1)), stroke);
     return g;
   }
-  Drawable touch(int fill, int stroke, float radius) { return new RippleDrawable(ColorStateList.valueOf((ink2 & 0xffffff) | 0x33000000), box(fill, stroke, radius), box(0xffffffff, 0, radius)); }
+  Drawable touch(int fill, int stroke, float radius) {
+    return new RippleDrawable(ColorStateList.valueOf((ink2 & 0xffffff) | 0x33000000), box(fill, stroke, radius), box(0xffffffff, 0, radius)) {
+      /** Sur les anciens Android, ce fond annonce des marges nulles qui effacent celles de la vue. */
+      @Override public boolean getPadding(Rect r) { r.setEmpty(); return false; }
+    };
+  }
   private LinearLayout stack(int direction, float gap, View... views) {
     LinearLayout x = new LinearLayout(a);
     x.setOrientation(direction);
@@ -592,8 +598,9 @@ final class Ui {
     void close() { dialog.dismiss(); }
   }
   Sheet sheet(String title, Fill fill) { return new Sheet(title, fill); }
-  void confirm(String title, String text, String action, Runnable run) {
-    sheet(title, (body, sheet) -> { body.addView(p(text)); body.addView(actions(button(action, "remove", DANGER, () -> { sheet.close(); run.run(); }), button(t("cancel"), null, OUTLINE, sheet::close))); });
+  void confirm(String title, String text, String action, Runnable run) { confirm(title, text, action, "remove", run); }
+  void confirm(String title, String text, String action, String icon, Runnable run) {
+    sheet(title, (body, sheet) -> { body.addView(p(text)); body.addView(actions(button(action, icon, DANGER, () -> { sheet.close(); run.run(); }), button(t("cancel"), null, OUTLINE, sheet::close))); });
   }
   static List<Choice> list(Choice... x) { return new ArrayList<>(Arrays.asList(x)); }
   static void add(ViewGroup box, View... views) { for (View v : views) if (v != null) box.addView(v, v.getLayoutParams() == null ? new LinearLayout.LayoutParams(-1, -2) : v.getLayoutParams()); }
