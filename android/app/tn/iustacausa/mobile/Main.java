@@ -113,6 +113,8 @@ public final class Main extends Activity {
       return;
     }
     ui = new Ui(this, app.data, app.setting("lang", "ar").equals("fr") ? "fr" : "ar", dark(), !app.setting("equivalents", "yes").equals("no"));
+    // Dit clairement : après un changement de langue, Android 8 garde le sens de la langue précédente.
+    root.setLayoutDirection(ui.ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
     root.setTextDirection(View.TEXT_DIRECTION_LOCALE);
     top = ui.row(0);
     top.setPadding(ui.px(4), 0, ui.px(4), 0);

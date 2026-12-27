@@ -44,6 +44,8 @@ public class View {
   public boolean rtl() { return layoutDirection == 1 || layoutDirection != 0 && (parent == null ? rootRtl : parent.rtl()); }
   public int textDirection() { return textDirection != 0 || parent == null ? textDirection : parent.textDirection(); }
   public void setLayoutDirection(int d) { layoutDirection = d; }
+  public int getLayoutDirection() { return rtl() ? 1 : 0; }
+  public int getVisibility() { return visibility; }
   public void setTextDirection(int d) { textDirection = d; }
 
   public final int getLeft() { return left; }

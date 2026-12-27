@@ -215,14 +215,33 @@ final class Ui {
       @Override public boolean getPadding(Rect r) { r.setEmpty(); return false; }
     };
   }
+  /** Ligne espacée par des marges : de droite à gauche, Android 8 place mal les séparateurs et coupe le premier élément. */
+  private static final class Row extends LinearLayout {
+    private final int gap;
+    Row(Main a, int gap) { super(a); this.gap = gap; }
+    @Override protected void onMeasure(int w, int h) {
+      boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL, first = true;
+      for (int i = 0; i < getChildCount(); i++) {
+        View v = getChildAt(i);
+        if (v.getVisibility() == GONE) continue;
+        LayoutParams p = (LayoutParams) v.getLayoutParams();
+        p.leftMargin = first || rtl ? 0 : gap;
+        p.rightMargin = first || !rtl ? 0 : gap;
+        first = false;
+      }
+      super.onMeasure(w, h);
+    }
+  }
   private LinearLayout stack(int direction, float gap, View... views) {
-    LinearLayout x = new LinearLayout(a);
+    LinearLayout x = direction == LinearLayout.HORIZONTAL && gap > 0 ? new Row(a, px(gap)) : new LinearLayout(a);
     x.setOrientation(direction);
-    GradientDrawable g = new GradientDrawable();
-    g.setColor(0);
-    g.setSize(px(gap), px(gap));
-    x.setDividerDrawable(g);
-    x.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
+    if (direction == LinearLayout.VERTICAL) {
+      GradientDrawable g = new GradientDrawable();
+      g.setColor(0);
+      g.setSize(px(gap), px(gap));
+      x.setDividerDrawable(g);
+      x.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
+    }
     x.setClipToPadding(false);
     for (View v : views) if (v != null) x.addView(v, v.getLayoutParams() == null ? new LinearLayout.LayoutParams(direction == LinearLayout.VERTICAL ? -1 : -2, -2) : v.getLayoutParams());
     return x;
@@ -577,6 +596,7 @@ final class Ui {
       all.setBackground(back);
       all.setPadding(px(18), px(10), px(18), px(8));
       all.setOnApplyWindowInsetsListener((v, i) -> { v.setPadding(px(18), px(10), px(18), px(8) + i.getSystemWindowInsetBottom()); return i; });
+      all.setLayoutDirection(ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
       all.setTextDirection(View.TEXT_DIRECTION_LOCALE);
       dialog.setContentView(all);
       Window w = dialog.getWindow();

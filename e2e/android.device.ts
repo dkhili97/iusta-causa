@@ -16,7 +16,7 @@ const shot = (name: string): void => {
   writeFileSync(join(shots, `${name}.png`), adb('exec-out', 'screencap', '-p'));
 };
 
-interface Node { text: string; id: string; pkg: string; on: boolean; box: [number, number, number, number] }
+interface Node { kind: string; text: string; id: string; pkg: string; on: boolean; box: [number, number, number, number] }
 const ENTITY: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 /** Texte sans les marques de sens de lecture. */
 const plain = (s: string): string => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&(\w+);/g, (_, n) => ENTITY[n as string] ?? '').replace(/[\u2066-\u2069]/g, '').replace(/[\u00a0\u202f]/g, ' ');
@@ -24,7 +24,7 @@ function screen(): Node[] {
   sh('uiautomator dump /sdcard/ecran.xml');
   return [...sh('cat /sdcard/ecran.xml').matchAll(/<node [^>]*>/g)].map(([n]) => {
     const get = (k: string): string => plain(new RegExp(` ${k}="([^"]*)"`).exec(n)?.[1] ?? '');
-    return { text: get('text') || get('content-desc'), id: get('resource-id'), pkg: get('package'), on: get('checked') === 'true' || get('selected') === 'true', box: (get('bounds').match(/\d+/g) ?? [0, 0, 0, 0]).map(Number) as Node['box'] };
+    return { kind: get('class'), text: get('text') || get('content-desc'), id: get('resource-id'), pkg: get('package'), on: get('checked') === 'true' || get('selected') === 'true', box: (get('bounds').match(/\d+/g) ?? [0, 0, 0, 0]).map(Number) as Node['box'] };
   });
 }
 /** Cherche un élément, en faisant défiler l'écran s'il le faut. */
@@ -53,6 +53,13 @@ async function front(re: RegExp): Promise<void> {
   assert.fail(`${re} : ${sh('dumpsys activity activities | grep ResumedActivity')}`);
 }
 const crashes = (): string => sh('logcat -b crash -d').split('\n').filter((l) => l.includes(PKG) || l.includes('iustacausa')).join('\n') + sh('logcat -d -s IustaCausa:E AndroidRuntime:E').split('\n').filter((l) => /iustacausa|IustaCausa/.test(l)).join('\n');
+/** Une icône plus étroite que haute est coupée au bord. */
+const whole = (): void => { for (const x of screen()) { const [l, t, r, b] = x.box; if (x.kind.endsWith('ImageView') && r > l) assert.ok(r - l >= b - t - 3, `icône coupée : ${x.box}`); } };
+/** L'arabe se lit de droite à gauche, le français dans l'autre sens. */
+async function reads(first: RegExp, last: RegExp, rtl: boolean): Promise<void> {
+  const a = (await find(first)).box[0], b = (await find(last)).box[0];
+  assert.equal(a > b, rtl, `sens de l'écran : ${a} et ${b}`);
+}
 async function open(): Promise<void> {
   console.log(/TotalTime: \d+/.exec(sh(`am start -W -n ${ACTIVITY}`))?.[0]);
   await find(/^الرئيسية$/);
@@ -73,6 +80,8 @@ test("ouverture : écrans natifs, sans page web ni permission réseau", async ()
   assert.doesNotMatch(sh('uiautomator dump /sdcard/ecran.xml; cat /sdcard/ecran.xml'), /WebView/i);
   await find(/^إجراء جديد خطوة بخطوة$/);
   shot('1-accueil');
+  whole();
+  await reads(/^الرئيسية$/, /^القائمة$/, true);
 });
 
 test('un dossier reste après la fermeture complète', async () => {
@@ -84,6 +93,7 @@ test('un dossier reste après la fermeture complète', async () => {
   sh('input keyevent KEYCODE_BACK');
   await find(/^Essai42$/);
   shot('2-dossier');
+  whole();
   // Arrêt brutal juste après la mise en arrière-plan : la dernière saisie doit être écrite.
   sh('input keyevent KEYCODE_HOME');
   await pause(1500);
@@ -115,6 +125,8 @@ test('français, mode sombre et rotation, sans perdre le dossier', async () => {
   await tap(/^Mode sombre$/);
   await find(/^Accueil$/);
   shot('5-sombre');
+  whole();
+  await reads(/^Accueil$/, /^Menu$/, false);
   sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1');
   await pause(2000);
   await find(/^Accueil$/);
